@@ -1,0 +1,2701 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>iPhone</title>
+  <style>
+    :root {
+      --ios-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Apple SD Gothic Neo", "Noto Sans JP", "Noto Sans KR", sans-serif;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --kakao-bg: #BACEE0;
+      --kakao-yellow: #FEE500;
+      --line-bg: #7494C0;
+      --line-green: #8CE667;
+      --am-red: #FA243C;
+      --yahoo-red: #FF0033;
+      --yahoo-navy: #1C75BC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+      font-family: var(--ios-font);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      font-family: var(--ios-font);
+      overflow: hidden;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Device Frame */
+    #iphone {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      overflow: hidden;
+      background: #0b1020;
+      color: #fff;
+    }
+
+    @media (min-width: 501px) {
+      #iphone {
+        width: 100%;
+        max-width: 430px;
+        height: 100dvh;
+        max-height: 932px;
+        border-radius: 48px;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      }
+    }
+
+    /* Floating Translation Toggle Button (50% Opacity) */
+    #lang-toggle-btn {
+      position: fixed;
+      right: 14px;
+      bottom: 88px;
+      z-index: 9999;
+      opacity: 0.5;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(18, 20, 28, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+    #lang-toggle-btn:active {
+      transform: scale(0.92);
+      opacity: 0.78;
+    }
+
+    /* Moody Twilight Wallpaper */
+    .wallpaper {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 16%, rgba(118, 146, 214, 0.36) 0%, transparent 48%),
+        radial-gradient(circle at 82% 26%, rgba(65, 86, 148, 0.34) 0%, transparent 52%),
+        radial-gradient(circle at 50% 85%, rgba(186, 134, 150, 0.20) 0%, transparent 54%),
+        linear-gradient(180deg, #070d1f 0%, #111d3a 40%, #1a2848 72%, #151a2e 100%);
+      z-index: 0;
+    }
+    .wallpaper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 24%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1px 1px at 38% 12%, rgba(255,255,255,0.45), transparent),
+        radial-gradient(1.5px 1.5px at 74% 18%, rgba(255,255,255,0.55), transparent),
+        radial-gradient(1px 1px at 86% 32%, rgba(255,255,255,0.35), transparent),
+        radial-gradient(2px 2px at 60% 26%, rgba(255,244,214,0.4), transparent);
+      pointer-events: none;
+    }
+
+    /* Status Bar & Dynamic Island */
+    #status-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: calc(50px + var(--safe-top));
+      padding: calc(14px + var(--safe-top)) 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 900;
+      pointer-events: none;
+      transition: color 0.2s ease;
+    }
+    #status-bar.dark-text { color: #000; }
+    #status-bar.light-text { color: #fff; }
+    .sb-time { font-size: 15px; font-weight: 600; letter-spacing: -0.2px; width: 60px; }
+
+    .dynamic-island {
+      min-width: 118px;
+      height: 33px;
+      background: #000;
+      border-radius: 20px;
+      position: absolute;
+      left: 50%;
+      top: calc(10px + var(--safe-top));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 11px;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      gap: 8px;
+    }
+    .dynamic-island.music-active {
+      min-width: 178px;
+      justify-content: space-between;
+      padding: 0 10px 0 6px;
+    }
+    .di-camera {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2b3c6e, #080b14 70%);
+      box-shadow: inset 0 0 2px rgba(255,255,255,0.2);
+    }
+    .di-mini-art { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+    .di-wave { display: flex; align-items: center; gap: 2px; height: 14px; }
+    .di-wave span {
+      width: 2.2px; background: #fa243c; border-radius: 2px;
+      animation: waveBar 0.85s ease-in-out infinite;
+    }
+    .di-wave span:nth-child(1) { height: 6px; animation-delay: 0s; }
+    .di-wave span:nth-child(2) { height: 12px; animation-delay: 0.2s; }
+    .di-wave span:nth-child(3) { height: 8px; animation-delay: 0.4s; }
+    .di-wave span:nth-child(4) { height: 11px; animation-delay: 0.15s; }
+    @keyframes waveBar { 0%, 100% { transform: scaleY(0.45); } 50% { transform: scaleY(1.05); } }
+
+    #di-overlay {
+      position: absolute;
+      top: calc(10px + var(--safe-top));
+      left: 14px; right: 14px;
+      z-index: 960;
+      background: rgba(18, 18, 22, 0.94);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border-radius: 34px;
+      padding: 16px 18px 18px;
+      color: #fff;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65), 0 0 0 0.5px rgba(255,255,255,0.14);
+      transform: scale(0.7) translateY(-20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #di-overlay.open { transform: scale(1) translateY(0); opacity: 1; pointer-events: auto; }
+
+    /* Push Notification Banner */
+    #push-banner {
+      position: absolute;
+      top: calc(12px + var(--safe-top));
+      left: 12px; right: 12px;
+      z-index: 970;
+      background: rgba(28, 32, 44, 0.88);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 0.5px solid rgba(255,255,255,0.18);
+      border-radius: 22px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.45);
+      transform: translateY(-150%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    #push-banner.show { transform: translateY(0); }
+
+    .sb-right { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+    .battery-icon { display: inline-flex; align-items: center; gap: 1.5px; }
+    .battery-body {
+      width: 24px; height: 12px; border: 1.4px solid currentColor; border-radius: 3.5px;
+      padding: 1.5px; display: flex; align-items: center;
+    }
+    .battery-fill { width: 32%; height: 100%; background: currentColor; border-radius: 1.5px; }
+    .battery-cap { width: 1.8px; height: 4.5px; background: currentColor; border-radius: 0 1px 1px 0; opacity: 0.7; }
+
+    /* Home Indicator */
+    #home-indicator-zone {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: calc(30px + var(--safe-bottom));
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: calc(8px + var(--safe-bottom));
+      z-index: 950;
+      cursor: pointer;
+    }
+    .home-bar {
+      width: 134px; height: 5px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.92);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    #home-indicator-zone.dark-bar .home-bar { background: rgba(0, 0, 0, 0.85); }
+
+    /* Screens */
+    .screen {
+      position: absolute; inset: 0; z-index: 10;
+      transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.03); }
+
+    /* 1. LOCK SCREEN */
+    #lock-screen {
+      z-index: 380;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: calc(74px + var(--safe-top)) 18px calc(36px + var(--safe-bottom));
+    }
+    .lock-top { text-align: center; margin-top: 6px; }
+    .lock-date { font-size: 19px; font-weight: 500; color: rgba(255,255,255,0.92); }
+    .lock-clock { font-size: 82px; font-weight: 700; line-height: 1.04; letter-spacing: -2.5px; color: rgba(255,255,255,0.96); margin-top: 2px; }
+    .lock-notifs { display: flex; flex-direction: column; gap: 10px; margin-top: auto; margin-bottom: 24px; }
+    .lock-notif {
+      background: rgba(28, 34, 54, 0.54);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border: 0.5px solid rgba(255,255,255,0.16);
+      border-radius: 20px; padding: 12px 14px;
+      display: flex; align-items: center; gap: 12px; cursor: pointer;
+    }
+    .ln-icon { width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .ln-body { flex: 1; min-width: 0; }
+    .ln-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2px; }
+    .ln-title { font-size: 14px; font-weight: 600; color: #fff; }
+    .ln-time { font-size: 12px; color: rgba(255,255,255,0.65); }
+    .ln-text { font-size: 13.5px; color: rgba(255,255,255,0.88); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lock-bottom { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .lock-actions { width: 100%; display: flex; justify-content: space-between; padding: 0 28px; }
+    .lock-circle-btn {
+      width: 50px; height: 50px; border-radius: 50%;
+      background: rgba(20, 26, 44, 0.54); backdrop-filter: blur(14px);
+      border: 0.5px solid rgba(255,255,255,0.14);
+      display: flex; align-items: center; justify-content: center; color: #fff;
+    }
+    .lock-swipe-hint { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.85); cursor: pointer; }
+
+    /* 2. PASSCODE SCREEN */
+    #passcode-screen {
+      z-index: 400;
+      background: rgba(11, 17, 35, 0.46);
+      backdrop-filter: blur(28px) saturate(140%);
+      -webkit-backdrop-filter: blur(28px) saturate(140%);
+      display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      padding: calc(74px + var(--safe-top)) 32px calc(44px + var(--safe-bottom));
+    }
+    .pc-header { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 10px; }
+    .pc-title { font-size: 19px; font-weight: 400; color: #fff; }
+    .pc-dots { display: flex; gap: 22px; margin-top: 6px; }
+    .pc-dot {
+      width: 13px; height: 13px; border-radius: 50%;
+      border: 1.5px solid rgba(255,255,255,0.9); background: transparent;
+      transition: background 0.12s ease, transform 0.12s ease;
+    }
+    .pc-dot.filled { background: #fff; transform: scale(1.05); }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-14px); } 30% { transform: translateX(14px); }
+      45% { transform: translateX(-10px); } 60% { transform: translateX(10px); }
+      75% { transform: translateX(-5px); } 90% { transform: translateX(5px); }
+    }
+    .shake { animation: shake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+    .pc-keypad { display: grid; grid-template-columns: repeat(3, 78px); gap: 16px 24px; justify-content: center; margin-top: 12px; }
+    .pc-key {
+      width: 78px; height: 78px; border-radius: 50%; border: none;
+      background: rgba(255,255,255,0.16); backdrop-filter: blur(12px);
+      color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; transition: background 0.1s ease, transform 0.08s ease;
+    }
+    .pc-key:active { background: rgba(255,255,255,0.42); transform: scale(0.96); }
+    .pc-key .num { font-size: 32px; font-weight: 300; line-height: 1; }
+    .pc-key .sub { font-size: 10px; font-weight: 600; letter-spacing: 1.6px; margin-top: 2px; opacity: 0.92; }
+    .pc-key.empty { visibility: hidden; pointer-events: none; }
+    .pc-footer { width: 100%; max-width: 284px; display: flex; justify-content: space-between; padding: 0 8px; }
+    .pc-footer-btn { background: none; border: none; color: #fff; font-size: 16px; padding: 8px 4px; cursor: pointer; }
+
+    /* 3. HOME SCREEN */
+    #home-screen {
+      z-index: 20;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: calc(64px + var(--safe-top)) 22px calc(22px + var(--safe-bottom));
+    }
+    .widgets-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 22px; }
+    .ios-widget {
+      aspect-ratio: 1 / 1; border-radius: 22px; padding: 14px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.25); cursor: pointer; transition: transform 0.14s ease;
+    }
+    .ios-widget:active { transform: scale(0.96); }
+    .widget-cal { background: rgba(255,255,255,0.95); color: #111; }
+    .wc-day { font-size: 12px; font-weight: 700; color: #FF3B30; }
+    .wc-num { font-size: 40px; font-weight: 300; line-height: 1.05; letter-spacing: -1px; margin-top: -2px; }
+    .wc-event {
+      background: rgba(255,59,48,0.12); border-left: 3px solid #FF3B30; border-radius: 4px;
+      padding: 4px 6px; font-size: 11px; font-weight: 600; color: #c81e15;
+    }
+    .widget-music { background: linear-gradient(145deg, #fa243c 0%, #c81d4e 55%, #7c1842 100%); color: #fff; }
+    .wm-top { display: flex; justify-content: space-between; align-items: flex-start; }
+    .wm-art { width: 58px; height: 58px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); overflow: hidden; }
+    .wm-title {
+      font-size: 13px; font-weight: 700; line-height: 1.25;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .wm-artist { font-size: 11px; opacity: 0.84; margin-top: 2px; }
+
+    .app-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px 14px; margin-bottom: auto; }
+    .app-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; }
+    .app-icon-wrap {
+      position: relative; width: 60px; height: 60px; border-radius: 14.5px; overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.28); transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .app-item:active .app-icon-wrap { transform: scale(0.92); filter: brightness(0.85); }
+    .app-badge {
+      position: absolute; top: -5px; right: -5px; min-width: 20px; height: 20px; padding: 0 6px;
+      border-radius: 10px; background: #FF3B30; color: #fff; font-size: 12px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; z-index: 3;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .app-icon-holder { position: relative; }
+    .app-label {
+      font-size: 11px; font-weight: 500; color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.55); white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; max-width: 74px;
+    }
+
+    .ios-dock {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border-radius: 30px; padding: 13px 16px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+      margin-bottom: 12px; border: 0.5px solid rgba(255,255,255,0.18);
+    }
+    .ios-dock .app-label { display: none; }
+
+    /* APP CONTAINER */
+    #app-layer {
+      position: absolute; inset: 0; z-index: 100; background: #fff; color: #111;
+      transform: translateY(100%) scale(0.96); opacity: 0; pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    #app-layer.open { transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; }
+
+    .app-view {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      padding-top: calc(50px + var(--safe-top));
+      padding-bottom: calc(22px + var(--safe-bottom));
+      background: #fff; position: relative; overflow: hidden;
+    }
+    .scroll-area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    .app-header {
+      height: 46px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 0.5px solid rgba(0,0,0,0.08); flex-shrink: 0; background: #fff;
+    }
+    .app-header h1 { font-size: 20px; font-weight: 700; }
+    .app-tabs {
+      height: 52px; border-top: 0.5px solid rgba(0,0,0,0.1); background: rgba(255,255,255,0.96);
+      display: flex; align-items: center; justify-content: space-around; flex-shrink: 0;
+    }
+    .tab-btn {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      background: none; border: none; color: #8e8e93; font-size: 10px; font-weight: 500;
+      cursor: pointer; position: relative; padding: 4px 6px;
+    }
+    .tab-btn.active { color: #111; font-weight: 700; }
+    .tab-badge {
+      position: absolute; top: -2px; right: 0; background: #FF3B30; color: #fff;
+      font-size: 10px; font-weight: 700; min-width: 16px; height: 16px; border-radius: 8px;
+      padding: 0 4px; display: flex; align-items: center; justify-content: center;
+    }
+
+    .sub-screen {
+      position: absolute; inset: 0;
+      padding-top: calc(50px + var(--safe-top));
+      padding-bottom: calc(22px + var(--safe-bottom));
+      background: #fff; z-index: 30; display: flex; flex-direction: column;
+      animation: slideInRight 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    .back-btn {
+      background: none; border: none; display: inline-flex; align-items: center; gap: 4px;
+      font-size: 15px; color: inherit; cursor: pointer; padding: 4px 0;
+    }
+    .avatar {
+      border-radius: 38%; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: #fff; overflow: hidden;
+    }
+    .avatar.round { border-radius: 50%; }
+
+    /* KAKAOTALK & LINE */
+    .kt-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; cursor: pointer; }
+    .kt-row:active { background: #f2f2f7; }
+    .kt-chatroom { background: var(--kakao-bg); }
+    .kt-chat-header { background: rgba(186, 206, 224, 0.94); backdrop-filter: blur(10px); border-bottom: 0.5px solid rgba(0,0,0,0.06); }
+    .line-chatroom { background: var(--line-bg); }
+    .line-chat-header { background: rgba(116, 148, 192, 0.94); color: #fff; border-bottom: none; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 12px 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+    .chat-date-pill {
+      align-self: center; background: rgba(0,0,0,0.16); color: #fff; font-size: 11px;
+      padding: 4px 12px; border-radius: 99px; margin: 6px 0;
+    }
+    .msg-row { display: flex; align-items: flex-end; gap: 6px; max-width: 82%; }
+    .msg-row.me { align-self: flex-end; flex-direction: row-reverse; }
+    .msg-row.other { align-self: flex-start; }
+    .msg-bubble { padding: 9px 12px; border-radius: 15px; font-size: 14px; line-height: 1.42; word-break: break-word; }
+    .kt-bubble-me { background: var(--kakao-yellow); color: #111; border-top-right-radius: 4px; }
+    .kt-bubble-other { background: #fff; color: #111; border-top-left-radius: 4px; }
+    .line-bubble-me { background: var(--line-green); color: #111; border-top-right-radius: 4px; }
+    .line-bubble-other { background: #fff; color: #111; border-top-left-radius: 4px; }
+    .msg-meta {
+      display: flex; flex-direction: column; align-items: flex-end;
+      font-size: 10px; color: rgba(0,0,0,0.55); line-height: 1.2; flex-shrink: 0;
+    }
+    .msg-row.other .msg-meta { align-items: flex-start; }
+    .line-meta { color: rgba(255,255,255,0.85); }
+    .kt-unread-one { color: #FEE500; font-weight: 700; text-shadow: 0 0 2px rgba(0,0,0,0.28); }
+    .chat-input-bar {
+      background: #fff; padding: 8px 10px; display: flex; align-items: center; gap: 8px;
+      border-top: 0.5px solid rgba(0,0,0,0.08);
+    }
+    .chat-input {
+      flex: 1; background: #f2f2f7; border: none; border-radius: 20px;
+      padding: 9px 14px; font-size: 14px; outline: none; color: #111;
+    }
+    .chat-send-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: var(--kakao-yellow); color: #111; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+    }
+    .verified-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 14px; height: 14px; border-radius: 50%; background: #3b82f6; color: #fff;
+      font-size: 9px; font-weight: 800; margin-left: 3px;
+    }
+    .gift-card {
+      background: #fff; border-radius: 14px; overflow: hidden; width: 210px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+    .gift-card-top {
+      background: #FEE500; padding: 10px 12px; font-size: 12px; font-weight: 700; color: #3A1D1D;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* INSTAGRAM */
+    .ig-stories { display: flex; gap: 14px; padding: 10px 14px 12px; overflow-x: auto; border-bottom: 0.5px solid #efefef; }
+    .ig-stories::-webkit-scrollbar { display: none; }
+    .ig-story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0; }
+    .ig-ring {
+      width: 66px; height: 66px; border-radius: 50%; padding: 2.5px;
+      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ig-ring-inner {
+      width: 100%; height: 100%; border-radius: 50%; border: 2.5px solid #fff;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .ig-post { border-bottom: 0.5px solid #efefef; padding-bottom: 14px; }
+    .ig-post-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; }
+    .ig-post-media { width: 100%; aspect-ratio: 1 / 1; background: #141416; }
+    .ig-story-viewer {
+      position: absolute; inset: 0; z-index: 60; background: #111111; color: #fff;
+      display: flex; flex-direction: column; padding-top: calc(54px + var(--safe-top));
+      padding-bottom: calc(24px + var(--safe-bottom));
+    }
+
+    /* APPLE MUSIC */
+    .am-track { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 0.5px solid #f0f0f5; cursor: pointer; }
+    .am-track:active { background: #f5f5f7; }
+    .am-mini {
+      margin: 0 12px 8px; padding: 8px 12px; border-radius: 14px;
+      background: rgba(248, 248, 250, 0.94); backdrop-filter: blur(20px);
+      box-shadow: 0 4px 18px rgba(0,0,0,0.12); display: flex; align-items: center; gap: 10px; cursor: pointer;
+    }
+    .am-now-playing {
+      position: absolute; inset: 0; z-index: 60; color: #fff;
+      padding: calc(56px + var(--safe-top)) 26px calc(36px + var(--safe-bottom));
+      display: flex; flex-direction: column; justify-content: space-between;
+      animation: slideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+    /* YOUTUBE */
+    .yt-chips { display: flex; gap: 8px; padding: 8px 12px; overflow-x: auto; }
+    .yt-chips::-webkit-scrollbar { display: none; }
+    .yt-chip {
+      padding: 6px 12px; border-radius: 8px; background: #f2f2f2; color: #111;
+      font-size: 13px; font-weight: 500; white-space: nowrap; border: none; cursor: pointer;
+    }
+    .yt-chip.active { background: #0f0f0f; color: #fff; }
+    .yt-card { margin-bottom: 18px; cursor: pointer; }
+    .yt-thumb { width: 100%; aspect-ratio: 16 / 9; background: #000000; position: relative; overflow: hidden; }
+    .yt-duration {
+      position: absolute; right: 8px; bottom: 8px; background: rgba(0,0,0,0.85); color: #fff;
+      font-size: 11px; font-weight: 600; padding: 2px 5px; border-radius: 4px;
+    }
+
+    /* YAHOO! CHIEBUKURO */
+    .chie-view { background: #F5F6F8; }
+    .chie-header { background: #fff; padding: 8px 14px 10px; border-bottom: 0.5px solid #e5e7eb; }
+    .chie-search {
+      width: 100%; background: #f1f3f5; border-radius: 99px; padding: 8px 14px;
+      font-size: 13px; color: #6b7280; display: flex; align-items: center; gap: 8px; margin-top: 8px;
+    }
+    .chie-card {
+      background: #fff; margin: 10px 12px; border-radius: 12px; padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05); cursor: pointer;
+    }
+    .chie-badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+    .chie-badge.open { background: #fff0eb; color: #e03131; }
+    .chie-badge.solved { background: #f1f3f5; color: #6b7280; }
+    .chie-ba-badge {
+      display: inline-flex; align-items: center; gap: 4px; background: #fff7e0; color: #b45309;
+      border: 1px solid #fcd34d; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+    }
+
+    /* CALENDAR */
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; padding: 0 8px; }
+    .cal-cell { height: 46px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 4px; cursor: pointer; }
+    .cal-num { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 500; }
+    .cal-num.today { background: #FF3B30; color: #fff; font-weight: 700; }
+    .cal-num.selected:not(.today) { background: #111; color: #fff; font-weight: 700; }
+    .cal-dot { width: 5px; height: 5px; border-radius: 50%; background: #8e8e93; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <!-- Persistent Background Audio Element -->
+  <audio id="global-audio" preload="none"></audio>
+
+  <!-- Floating 50% Opacity Translation Toggle Button -->
+  <button id="lang-toggle-btn" onclick="toggleLanguage()" aria-label="Language Toggle">訳</button>
+
+  <div id="iphone">
+    <div class="wallpaper"></div>
+
+    <!-- iOS Status Bar & Dynamic Island -->
+    <div id="status-bar" class="light-text">
+      <div class="sb-time" id="sb-time">23:59</div>
+      <div class="dynamic-island" id="dynamic-island" onclick="toggleDynamicIslandOverlay()">
+        <div class="di-camera"></div>
+      </div>
+      <div class="sb-right">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+          <rect x="0" y="7" width="2.6" height="4" rx="0.8"/>
+          <rect x="4" y="5" width="2.6" height="6" rx="0.8"/>
+          <rect x="8" y="2.5" width="2.6" height="8.5" rx="0.8"/>
+          <rect x="12" y="0" width="2.6" height="11" rx="0.8" opacity="0.35"/>
+        </svg>
+        <span>5G</span>
+        <span class="battery-icon">
+          <span class="battery-body"><span class="battery-fill"></span></span>
+          <span class="battery-cap"></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- Expanded Dynamic Island Overlay -->
+    <div id="di-overlay"></div>
+
+    <!-- iOS Push Notification Banner -->
+    <div id="push-banner"></div>
+
+    <!-- 1. LOCK SCREEN -->
+    <div id="lock-screen" class="screen">
+      <div class="lock-top">
+        <div class="lock-date" id="lock-date"></div>
+        <div class="lock-clock" id="lock-clock">23:59</div>
+      </div>
+
+      <div class="lock-notifs" id="lock-notifs"></div>
+
+      <div class="lock-bottom">
+        <div class="lock-actions">
+          <div class="lock-circle-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 2h6v5l-1.5 2.5V22h-3V9.5L9 7V2z"/><line x1="9" y1="6" x2="15" y2="6"/></svg>
+          </div>
+          <div class="lock-circle-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </div>
+        </div>
+        <div class="lock-swipe-hint" id="lock-swipe-hint" onclick="showPasscode()"></div>
+      </div>
+    </div>
+
+    <!-- 2. PASSCODE SCREEN -->
+    <div id="passcode-screen" class="screen hidden">
+      <div class="pc-header">
+        <svg width="20" height="26" viewBox="0 0 20 26" fill="none" stroke="#fff" stroke-width="2">
+          <rect x="2" y="11" width="16" height="13" rx="3" fill="#fff"/>
+          <path d="M5.5 11V7a4.5 4.5 0 0 1 9 0v4" stroke-linecap="round"/>
+        </svg>
+        <div class="pc-title" id="pc-title"></div>
+        <div class="pc-dots" id="pc-dots">
+          <div class="pc-dot"></div>
+          <div class="pc-dot"></div>
+          <div class="pc-dot"></div>
+          <div class="pc-dot"></div>
+        </div>
+      </div>
+
+      <div class="pc-keypad" id="pc-keypad"></div>
+
+      <div class="pc-footer">
+        <button class="pc-footer-btn" id="pc-emergency"></button>
+        <button class="pc-footer-btn" id="pc-cancel"></button>
+      </div>
+    </div>
+
+    <!-- 3. HOME SCREEN -->
+    <div id="home-screen" class="screen hidden">
+      <div class="widgets-row">
+        <div class="ios-widget widget-cal" onclick="openApp('calendar')">
+          <div>
+            <div class="wc-day" id="wc-day"></div>
+            <div class="wc-num" id="wc-num">27</div>
+          </div>
+          <div class="wc-event" id="wc-event"></div>
+        </div>
+        <div class="ios-widget widget-music" onclick="openApp('music')">
+          <div class="wm-top">
+            <div class="wm-art" id="widget-music-art"></div>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </div>
+          <div>
+            <div class="wm-title" id="widget-music-title">I think i wanna text u</div>
+            <div class="wm-artist" id="widget-music-artist">vaultboy</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-grid" id="home-app-grid"></div>
+      <div class="ios-dock" id="home-dock"></div>
+    </div>
+
+    <!-- 4. ACTIVE APP LAYER -->
+    <div id="app-layer"></div>
+
+    <!-- Home Indicator -->
+    <div id="home-indicator-zone">
+      <div class="home-bar"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================
+       ZOOM & GESTURE PREVENTION
+    ========================================= */
+    document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+    let lastTouchEnd = 0;
+    document.addEventListener('touchend', e => {
+      const now = Date.now();
+      if (now - lastTouchEnd <= 300) e.preventDefault();
+      lastTouchEnd = now;
+    }, { passive: false });
+
+    /* =========================================
+       I18N HELPER (JP DEFAULT <-> KR TOGGLE)
+    ========================================= */
+    let currentLang = 'jp';
+    function t(jp, kr) {
+      return currentLang === 'kr' ? kr : jp;
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'jp' ? 'kr' : 'jp';
+      document.getElementById('lang-toggle-btn').textContent = currentLang === 'jp' ? '訳' : '日';
+      rerenderAllVisible();
+    }
+
+    function rerenderAllVisible() {
+      renderLockAndPasscodeTexts();
+      renderHomeIcons();
+      updateDynamicIsland();
+      if (activeApp) {
+        // Save scroll position of active scroll container if any
+        const sc = document.querySelector('#app-layer .chat-messages, #app-layer .scroll-area');
+        const prevScroll = sc ? sc.scrollTop : 0;
+
+        if (activeApp === 'kakao') {
+          if (activeKakaoChatId) {
+            const cid = activeKakaoChatId;
+            renderKakao();
+            openKakaoChat(cid, true);
+          } else renderKakao();
+        } else if (activeApp === 'line') {
+          if (activeLineChatId) {
+            const cid = activeLineChatId;
+            renderLine();
+            openLineChat(cid, true);
+          } else renderLine();
+        } else if (activeApp === 'instagram') renderInstagram();
+        else if (activeApp === 'music') {
+          const npOpen = !!document.querySelector('.am-now-playing');
+          renderMusic();
+          if (npOpen) openNowPlaying();
+        } else if (activeApp === 'youtube') {
+          if (activeYtIndex !== null) {
+            const idx = activeYtIndex;
+            renderYouTube();
+            openYtPlayer(idx);
+          } else renderYouTube();
+        } else if (activeApp === 'chie') {
+          if (activeChieId) {
+            const qid = activeChieId;
+            renderChie();
+            openChieDetail(qid);
+          } else renderChie();
+        } else if (activeApp === 'calendar') renderCalendar();
+        else if (activeApp === 'notes') {
+          if (activeNoteId) {
+            const nid = activeNoteId;
+            renderNotes();
+            openNoteDetail(nid);
+          } else renderNotes();
+        } else if (activeApp === 'settings') renderSettings();
+
+        const newSc = document.querySelector('#app-layer .chat-messages, #app-layer .scroll-area');
+        if (newSc) newSc.scrollTop = prevScroll;
+      }
+    }
+
+    /* =========================================
+       GLOBAL STATE
+    ========================================= */
+    const CORRECT_PIN = '0628';
+    let enteredPin = '';
+    let isUnlocked = false;
+    let activeApp = null;
+    let activeKakaoChatId = null;
+    let activeLineChatId = null;
+    let activeNoteId = null;
+    let activeChieId = null;
+    let activeYtIndex = null;
+    let pushHideTimer = null;
+
+    const state = {
+      isMidnight: false,
+      midnightTriggered: false,
+      kakaoTab: 'chats',
+      igTab: 'home',
+      igLikes: { yuushi: true, minje: false, brand: false },
+      igSaves: { yuushi: false, minje: false, brand: true },
+      musicTrackIndex: 0,
+      musicPlaying: false,
+      musicProgress: 42,
+      musicTimer: null,
+      diOverlayOpen: false,
+      ytCategory: 'all',
+      chieTab: 'my',
+      chieEmpathy: {},
+      calMonth: 6,
+      calSelectedDay: 27
+    };
+
+    /* =========================================
+       PLAYLIST (Insert .mp3 paths in audioSrc later)
+    ========================================= */
+    const PLAYLIST = [
+      {
+        title: 'I think i wanna text u',
+        artist: 'vaultboy',
+        duration: '2:45',
+        seconds: 165,
+        audioSrc: '', // Drop .mp3 file path here later
+        bg: 'linear-gradient(145deg, #2d3561 0%, #c05c7e 65%, #f3826f 100%)',
+        art: `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#35427a"/><stop offset="100%" stop-color="#e37383"/></linearGradient></defs><rect width="100" height="100" fill="url(#g1)"/><circle cx="50" cy="46" r="24" fill="rgba(255,255,255,0.18)"/><rect x="34" y="38" width="32" height="20" rx="10" fill="#fff" opacity="0.9"/><circle cx="43" cy="48" r="2.5" fill="#35427a"/><circle cx="50" cy="48" r="2.5" fill="#35427a"/><circle cx="57" cy="48" r="2.5" fill="#35427a"/></svg>`
+      },
+      {
+        title: 'Love Yourself',
+        artist: 'Justin Bieber',
+        duration: '3:53',
+        seconds: 233,
+        audioSrc: '', // Drop .mp3 file path here later
+        bg: 'linear-gradient(145deg, #232526 0%, #414345 100%)',
+        art: `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#1e1e20"/><circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/><text x="50" y="55" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" letter-spacing="2">PURPOSE</text></svg>`
+      },
+      {
+        title: '그땐 그게 사랑인 줄 몰랐어',
+        artist: 'Yellow Lights',
+        duration: '3:42',
+        seconds: 222,
+        audioSrc: '', // Drop .mp3 file path here later
+        bg: 'linear-gradient(145deg, #3c3b5e 0%, #7d6b91 55%, #e2b887 100%)',
+        art: `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e3459"/><stop offset="100%" stop-color="#e5b887"/></linearGradient></defs><rect width="100" height="100" fill="url(#g3)"/><circle cx="68" cy="34" r="14" fill="#fff3c4" opacity="0.88"/><path d="M0 78 Q35 66 65 76 T100 72 L100 100 L0 100 Z" fill="#1f233a"/></svg>`
+      },
+      {
+        title: '어린밤에 우리',
+        artist: '프롬',
+        duration: '4:18',
+        seconds: 258,
+        audioSrc: '', // Drop .mp3 file path here later
+        bg: 'linear-gradient(145deg, #141e30 0%, #243b55 60%, #4b6584 100%)',
+        art: `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#121c33"/><stop offset="100%" stop-color="#3a527a"/></linearGradient></defs><rect width="100" height="100" fill="url(#g4)"/><path d="M58 26 A18 18 0 1 0 74 52 A14 14 0 1 1 58 26 Z" fill="#f7e9b7"/><circle cx="28" cy="32" r="1.8" fill="#fff"/><circle cx="76" cy="70" r="1.5" fill="#fff"/></svg>`
+      }
+    ];
+
+    /* =========================================
+       NOTES DATA (RESTORED Korean Drafts to 누나!)
+    ========================================= */
+    const NOTES_DATA = [
+      {
+        id: 'n1',
+        titleJp: '생일',
+        titleKr: '생일',
+        date: '2024/06/27 23:46',
+        previewJp: '누나 잘 지내? 생일 축하해',
+        previewKr: '누나 잘 지내? 생일 축하해',
+        bodyJp: `누나 잘 지내? 생일 축하해
+
+생일 축하해 누나 요즘 잘 지내지?
+
+누나 생일 축하해 맛있는 거 많이 먹고 좋은 하루 보내
+
+너무 기나?
+
+누나 생일 축하해!
+
+생일 축하해 누나`,
+        bodyKr: `누나 잘 지내? 생일 축하해
+
+생일 축하해 누나 요즘 잘 지내지?
+
+누나 생일 축하해 맛있는 거 많이 먹고 좋은 하루 보내
+
+너무 기나?
+
+누나 생일 축하해!
+
+생일 축하해 누나`
+      },
+      {
+        id: 'n2',
+        titleJp: '12월',
+        titleKr: '12월',
+        date: '2023/12/21 02:14',
+        previewJp: '누나 나 아직도 잘 모르겠어',
+        previewKr: '누나 나 아직도 잘 모르겠어',
+        bodyJp: `누나 나 아직도 잘 모르겠어
+그날 카페에서 하고 싶은 말 많았는데 한국어가 잘 안 나왔어
+
+내가 더 잘할게 라고 하면 부담스럽겠지
+동생 같다는 말 계속 생각나
+
+그냥 잘 지냈으면 좋겠어`,
+        bodyKr: `누나 나 아직도 잘 모르겠어
+그날 카페에서 하고 싶은 말 많았는데 한국어가 잘 안 나왔어
+
+내가 더 잘할게 라고 하면 부담스럽겠지
+동생 같다는 말 계속 생각나
+
+그냥 잘 지냈으면 좋겠어`
+      },
+      {
+        id: 'n3',
+        titleJp: '韓国語メモ',
+        titleKr: '한국어 메모',
+        date: '2024/06/12 19:20',
+        previewJp: '어사 = 気まずい仲 / 킹받네 = めっちゃ腹立つ',
+        previewKr: '어사 = 어색한 사이 / 킹받네 = 엄청 열받네',
+        bodyJp: `・어사 (어색한 사이) = 気まずい仲
+・킹받네 = めっちゃ腹立つけどちょっと面白い時
+・손민수 = 誰かの持ち物や服を真似して買うこと
+・알잘딱깔센 = いい感じに自分で判断してやること
+・감다살 = センスが最高に生きてる`,
+        bodyKr: `・어사 (어색한 사이) = 어색한 사이
+・킹받네 = 엄청 열받는데 좀 웃길 때
+・손민수 = 누군가의 물건이나 옷을 따라 사는 것
+・알잘딱깔센 = 알아서 잘 딱 깔끔하고 센스있게
+・감다살 = 감 다 살았다`
+      },
+      {
+        id: 'n4',
+        titleJp: '買い物メモ',
+        titleKr: '쇼핑 메모',
+        date: '2024/06/18 21:05',
+        previewJp: '白のオーバーサイズシャツ、黒スニーカー',
+        previewKr: '화이트 오버핏 셔츠, 블랙 스니커즈',
+        bodyJp: `・白のオーバーサイズシャツ (MUSINSA カート確認)
+・黒スニーカー (270)
+・シルバーリング
+・日焼け止め (オリーブヤング)`,
+        bodyKr: `・화이트 오버핏 셔츠 (무신사 장바구니 확인)
+・블랙 스니커즈 (270)
+・실버 반지
+・선크림 (올리브영)`
+      },
+      {
+        id: 'n5',
+        titleJp: '6월 수행평가',
+        titleKr: '6월 수행평가',
+        date: '2024/06/20 16:40',
+        previewJp: '文学プリント提出、英語発表原稿',
+        previewKr: '문학 프린트 제출, 영어 발표 대본',
+        bodyJp: `・文学プリント提出 (金曜日まで)
+・英語スピーチ原稿チェック
+・進路希望書 1限前まで`,
+        bodyKr: `・문학 프린트 제출 (금요일까지)
+・영어 스피치 대본 체크
+・진로희망서 1교시 전까지`
+      }
+    ];
+
+    /* =========================================
+       KAKAOTALK DATA (24 Friends, Plus Friends, Casual 권태기 누나, Already Sent & 읽씹!)
+    ========================================= */
+    const KAKAO_FAVORITES = ['minjae', 'youngwoong', 'banjang'];
+    const KAKAO_CHANNELS = [
+      { id: 'ch_musinsa', name: '무신사', color: '#111111' },
+      { id: 'ch_olive', name: '올리브영', color: '#9acd32' },
+      { id: 'ch_kakaobank', name: '카카오뱅크', color: '#FEE500', darkText: true },
+      { id: 'ch_cj', name: 'CJ대한통운', color: '#0068b7' },
+      { id: 'ch_megabox', name: '메가박스', color: '#352461' },
+      { id: 'ch_starbucks', name: '스타벅스', color: '#00704a' },
+      { id: 'ch_baemin', name: '배달의민족', color: '#2ac1bc' }
+    ];
+
+    const KAKAO_FRIENDS = [
+      { id: 'dohyun', name: '강도현', status: '배고프다', color: '#868e96' },
+      { id: 'geonwoo', name: '건우', status: '수능 D-142', color: '#495057' },
+      { id: 'yeoju', name: '김여주', status: '.', color: '#9aa8b8' },
+      { id: 'jihoon', name: '김지훈', status: '신발 사고 싶다', color: '#339af0' },
+      { id: 'ex', name: '누나', status: '', color: '#c4a7b0', birthday27: true },
+      { id: 'minseo', name: '민서', status: '☁️', color: '#f783ac' },
+      { id: 'minjae', name: '민제', status: '피방 갈 사람', color: '#5c7cfa' },
+      { id: 'subin', name: '박수빈', status: '기말 제발...', color: '#e599f7' },
+      { id: 'banjang', name: '반장 정민', status: '3-5 화이팅', color: '#40c057' },
+      { id: 'seojun', name: '서준', status: '', color: '#20c997' },
+      { id: 'soyeon', name: '소연', status: '여름 싫어', color: '#ffa8a8' },
+      { id: 'seungwoo', name: '승우', status: '⚽', color: '#fcc419' },
+      { id: 'youngwoong', name: '영웅', status: '오늘도 빡겜', color: '#fab005' },
+      { id: 'yerin', name: '예린', status: '🎵', color: '#da77f2' },
+      { id: 'yujin', name: '유진', status: '잠온다', color: '#74c0fc' },
+      { id: 'jaehyun', name: '재현', status: '', color: '#63e6be' },
+      { id: 'junhee', name: '준희', status: '대학 가고 싶다', color: '#ff922b' },
+      { id: 'taeyoon', name: '태윤', status: '헬스장', color: '#4dabf7' },
+      { id: 'hayoon', name: '하윤', status: '🍰', color: '#faa2c1' },
+      { id: 'hyunwoo', name: '현우', status: '', color: '#adb5bd' },
+      { id: 'dongha', name: '동하', status: '롤 할 사람', color: '#51cf66' },
+      { id: 'jiwon', name: '지원', status: '시험기간 극혐', color: '#b197fc' },
+      { id: 'chanwoo', name: '찬우', status: '', color: '#ffd43b' },
+      { id: 'hyejin', name: '혜진', status: '🌿', color: '#69db7c' }
+    ];
+
+    const KAKAO_CHATS = {
+      ex: {
+        name: '누나',
+        color: '#c4a7b0',
+        time: '오후 11:55',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2023年10月28日 土曜日', textKr: '2023년 10월 28일 토요일' },
+          { from: 'me', text: '누나 오늘 수업 몇시에 끝낭?', time: '오후 2:14' },
+          { from: 'me', text: '학교 앞 새로 생긴 카페 가볼랭? 보고싶당', time: '오후 2:15' },
+          { from: 'other', text: '아 미안 과제땜에 이제 봄', time: '오후 6:48' },
+          { from: 'other', text: '오늘 좀 피곤해서 낼 얘기하자', time: '오후 6:49' },
+          { from: 'me', text: '아아 글쿠나 고생햇어 푹 쉬어 누나!', time: '오후 6:51' },
+          { type: 'date', textJp: '2023年11月15日 水曜日', textKr: '2023년 11월 15일 수요일' },
+          { from: 'me', text: '누나 이번 주말에 영화 보러 갈랭?', time: '오후 4:10' },
+          { from: 'other', text: '주말에 과 애들이랑 약속 잇어서', time: '오후 8:22' },
+          { from: 'other', text: '지금 좀 정신없어 이따 연락할게', time: '오후 8:22' },
+          { from: 'me', text: '웅 알겠어 편할 때 연락행', time: '오후 8:25' },
+          { type: 'date', textJp: '2023年12月14日 木曜日', textKr: '2023년 12월 14일 목요일' },
+          { from: 'other', text: '리쿠야 이번 주 토요일에 잠깐 시간 돼?', time: '오후 9:31' },
+          { from: 'other', text: '할 말 있어서 잠깐 보자', time: '오후 9:31' },
+          { from: 'me', text: '웅 당연히 되지! 어디서 볼까?', time: '오후 9:33' },
+          { from: 'other', text: '집 앞 카페에서 3시에 보자', time: '오후 9:40' },
+          { type: 'date', textJp: '2023年12月16日 土曜日', textKr: '2023년 12월 16일 토요일' },
+          { from: 'me', text: '누나 잘 들어갔어?', time: '오후 5:12' },
+          { from: 'other', text: '응 잘 들어가 리쿠야', time: '오후 5:28' },
+          { type: 'date', textJp: '2024年6月27日 木曜日', textKr: '2024년 6월 27일 목요일' },
+          // ALREADY SENT & READ-AND-IGNORED (unread: false -> NO '1')
+          { from: 'me', text: '생일 축하해 누나', time: '오후 11:55', unread: false }
+        ]
+      },
+      yeoju: {
+        name: '김여주',
+        color: '#9aa8b8',
+        time: '6月20日',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年5月14日 火曜日', textKr: '2024년 5월 14일 화요일' },
+          { from: 'me', text: '여주야 오늘 문학 프린트 사진 좀 찍어줄 수 잇어? 사물함에 놓고 왓네ㅠ', time: '오후 8:42' },
+          { from: 'other', text: '어 잠만', time: '오후 8:47' },
+          { from: 'other', text: '[사진] 문학_프린트.jpg', time: '오후 8:49' },
+          { from: 'me', text: '고마웡 역시 짝꿍 최고', time: '오후 8:50' },
+          { from: 'other', text: '별말씀을...', time: '오후 8:53' },
+          { type: 'date', textJp: '2024年6月5日 水曜日', textKr: '2024년 6월 5일 수요일' },
+          { from: 'other', text: '혹시 내 노란 형광펜 너 필통에 들어갔어?', time: '오후 7:15' },
+          { from: 'me', text: '어 잠만 찾아볼게!', time: '오후 7:17' },
+          { from: 'me', text: 'ㅋㅋㅋ헐 진짜 여기 잇네 미안 내일 바로 줄겡', time: '오후 7:18' },
+          { from: 'other', text: '훔쳐갔네', time: '오후 7:19' },
+          { from: 'me', textJp: 'ひどい笑 아니거든 실수야ㅠ', textKr: '너무해ㅋㅋ 아니거든 실수야ㅠ', time: '오후 7:20' },
+          { type: 'date', textJp: '2024年6月20日 木曜日', textKr: '2024년 6월 20일 목요일' },
+          { from: 'other', text: '담임쌤이 진로희망서 내일 1교시 전까지 걷는대', time: '오후 9:10' },
+          { from: 'me', text: '아 맞다 깜빡할 뻔햇어 알려줘서 고마워!!', time: '오후 9:13' },
+          { from: 'other', text: 'ㅇㅇ', time: '오후 9:15' }
+        ]
+      },
+      class35: {
+        name: '3학년 5반',
+        count: 28,
+        color: '#748ffc',
+        time: '오후 8:15',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月26日 水曜日', textKr: '2024년 6월 26일 수요일' },
+          { from: 'other', sender: '영웅', text: '혹시 교실 뒤에 에어팟 케이스 떨어진 거 본 사람??', time: '오후 4:50' },
+          { from: 'other', sender: '반장 정민', text: '내 사물함 위에 올려놨어 낼 가져가', time: '오후 4:53' },
+          { from: 'other', sender: '영웅', text: '와 사랑한다 반장', time: '오후 4:54' },
+          { type: 'date', textJp: '2024年6月27日 木曜日', textKr: '2024년 6월 27일 목요일' },
+          { from: 'other', sender: '반장 정민', text: '[공지] 내일 5교시 체육 → 자습으로 변경됐대요', time: '오후 8:10' },
+          { from: 'other', sender: '민제', text: '아니 기말 전이라고 체육을 뺏냐고 ㅠㅠ', time: '오후 8:12' },
+          { from: 'me', text: '아쉽네 ㅠ', time: '오후 8:15' }
+        ]
+      },
+      minjae: {
+        name: '민제',
+        color: '#5c7cfa',
+        time: '오후 6:42',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月24日 月曜日', textKr: '2024년 6월 24일 월요일' },
+          { from: 'other', text: '야 6모 수학 실화냐 난 대학 글렀다', time: '오후 5:18' },
+          { from: 'me', text: 'ㅋㅋㅋㅋ 나도 22번 찍엇어', time: '오후 5:20' },
+          { type: 'date', textJp: '2024年6月27日 木曜日', textKr: '2024년 6월 27일 목요일' },
+          { from: 'other', text: '오늘 학원 끝나고 7시에 역 앞 피방에서 보자', time: '오후 6:35' },
+          { from: 'me', text: '웅 조금만 늦을 수도 잇어 먼저 자리 잡아놔!', time: '오후 6:40' },
+          { from: 'other', text: 'ㅇㅋㅇㅋ 빨리 와라', time: '오후 6:42' }
+        ]
+      },
+      pc4: {
+        name: '피방 4인팟',
+        count: 4,
+        color: '#228be6',
+        time: '오후 5:20',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月27日 木曜日', textKr: '2024년 6월 27일 목요일' },
+          { from: 'other', sender: '영웅', text: '오늘 야자 끝나고 롤 한 판 ㄱ?', time: '오후 5:10' },
+          { from: 'other', sender: '김지훈', text: '난 학원 10시 끝남 ㅠ', time: '오후 5:14' },
+          { from: 'me', text: '난 민제랑 먼저 가잇을겡', time: '오후 5:20' }
+        ]
+      },
+      banjang: {
+        name: '반장 정민',
+        color: '#40c057',
+        time: '6月24日',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月24日 月曜日', textKr: '2024년 6월 24일 월요일' },
+          { from: 'other', text: '리쿠야 내일 청소구역 복도 당번 맞지?', time: '오후 8:20' },
+          { from: 'me', text: '웅 맞앙! 낼 안 까먹고 할게', time: '오후 8:24' },
+          { from: 'other', text: 'ㄱㅅㄱㅅ 수고해', time: '오후 8:26' }
+        ]
+      },
+      youngwoong: {
+        name: '영웅',
+        color: '#fab005',
+        time: '6月22日',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月22日 土曜日', textKr: '2024년 6월 22일 토요일' },
+          { from: 'other', text: '야 그 신발 드로우 당첨됨??', time: '오전 11:20' },
+          { from: 'me', text: '아니 광탈햇어 ㅋㅋ 기말 끝나고 홍대나 같이 가자', time: '오전 11:28' },
+          { from: 'other', text: '콜이지 시험만 끝나봐라', time: '오전 11:30' }
+        ]
+      },
+      jihoon: {
+        name: '김지훈',
+        color: '#339af0',
+        time: '6月21日',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月21日 金曜日', textKr: '2024년 6월 21일 금요일' },
+          { from: 'other', text: '야 너 저번에 입은 반팔 셔츠 무신사 어디 거임?', time: '오후 9:05' },
+          { from: 'me', text: '잠만 링크 찾아서 보내줄겡!', time: '오후 9:08' },
+          { from: 'other', text: '오 핏 개예쁘더라 ㄱㅅ', time: '오후 9:12' }
+        ]
+      },
+      subin: {
+        name: '박수빈',
+        color: '#e599f7',
+        time: '6月19日',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月19日 水曜日', textKr: '2024년 6월 19일 수요일' },
+          { from: 'other', text: '리쿠야 일본어 수행평가 발음 이거 맞아? ㅠㅠ', time: '오후 7:40' },
+          { from: 'me', text: '웅 완전 자연스러워! 뒤에만 살짝 올려서 읽으면 될 듯', time: '오후 7:44' },
+          { from: 'other', text: '헐 고마워 ㅠㅠ 살았다', time: '오후 7:46' }
+        ]
+      },
+      junhee: {
+        name: '준희',
+        color: '#ff922b',
+        time: '6月17日',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月17日 月曜日', textKr: '2024년 6월 17일 월요일' },
+          { from: 'other', text: '리쿠야 혹시 한국사 필기 사진 있으면 보내줄 수 있어?', time: '오후 8:10' },
+          { from: 'me', text: '웅 잠만 찍어줄게!', time: '오후 8:14' },
+          { from: 'other', text: '진짜 고마워 담에 커피 살게ㅋㅋ', time: '오후 8:18' }
+        ]
+      },
+      dohyun: {
+        name: '강도현',
+        color: '#868e96',
+        time: '6月15日',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月15日 土曜日', textKr: '2024년 6월 15일 토요일' },
+          { from: 'other', text: '월요일 급식 치킨마요래', time: '오후 3:12' },
+          { from: 'me', text: '오 대박 빨리 뛰어야겟다', time: '오후 3:18' }
+        ]
+      },
+      ch_kakaobank: {
+        name: '카카오뱅크',
+        isChannel: true,
+        color: '#FEE500',
+        darkText: true,
+        time: '오후 7:05',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月27日 木曜日', textKr: '2024년 6월 27일 목요일' },
+          { from: 'other', text: '[체크카드 출금]\nGS25 역전점 4,200원\n잔액 38,400원', time: '오후 4:20' },
+          { from: 'other', text: '[체크카드 출금]\n메가MGC커피 2,000원\n잔액 36,400원', time: '오후 6:52' },
+          { from: 'other', text: '[체크카드 출금]\n아이센스PC방 5,000원\n잔액 31,400원', time: '오후 7:05' }
+        ]
+      },
+      ch_musinsa: {
+        name: '무신사',
+        isChannel: true,
+        color: '#111111',
+        time: '오후 3:00',
+        unread: 1,
+        messages: [
+          { type: 'date', textJp: '2024年6月27日 木曜日', textKr: '2024년 6월 27일 목요일' },
+          { from: 'other', text: '(광고) 리쿠님, 장바구니에 담아둔 썸머 오버핏 셔츠 15% 쿠폰이 곧 만료됩니다!', time: '오후 3:00' }
+        ]
+      },
+      ch_cj: {
+        name: 'CJ대한통운',
+        isChannel: true,
+        color: '#0068b7',
+        time: '6月25日',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月25日 火曜日', textKr: '2024년 6월 25일 화요일' },
+          { from: 'other', text: '[배송완료 안내]\n고객님의 상품(무신사 스토어)이 문 앞에 배송 완료되었습니다.', time: '오후 2:18' }
+        ]
+      },
+      ch_olive: {
+        name: '올리브영',
+        isChannel: true,
+        color: '#9acd32',
+        time: '6月23日',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月23日 日曜日', textKr: '2024년 6월 23일 일요일' },
+          { from: 'other', text: '(광고) 올영세일 D-1! 립밤·선크림 최대 50% 특가 놓치지 마세요.', time: '오전 11:00' }
+        ]
+      },
+      ch_megabox: {
+        name: '메가박스',
+        isChannel: true,
+        color: '#352461',
+        time: '6月18日',
+        unread: 0,
+        messages: [
+          { type: 'date', textJp: '2024年6月18日 火曜日', textKr: '2024년 6월 18일 화요일' },
+          { from: 'other', text: '(광고) 올여름 다시 만나는 인생 로맨스 기획전! 지금 예매하고 포스터 받으세요.', time: '오후 1:30' }
+        ]
+      }
+    };
+
+    /* =========================================
+       LINE DATA (100% Translatable JP <-> KR)
+    ========================================= */
+    const LINE_CHATS = {
+      yuushi: {
+        nameJp: 'ユウシ', nameKr: '유우시',
+        color: '#63a4ff', time: '21:15', unread: 0,
+        messages: [
+          { type: 'date', textJp: '6月22日(土)', textKr: '6월 22일(토)' },
+          { from: 'other', textJp: '昨日めっちゃうまいラーメン食った', textKr: '어제 진짜 맛있는 라멘 먹었어', time: '19:40' },
+          { from: 'me', textJp: 'いいな〜写真送ってよ笑', textKr: '좋겠다~ 사진 보내줘ㅋㅋ', time: '19:44', read: true },
+          { from: 'other', textJp: '食べるのに夢中で撮り忘れた', textKr: '먹는 데 정신 팔려서 못 찍었어', time: '19:46' },
+          { from: 'me', textJp: 'ゆうしらしいな笑', textKr: '유우시답네ㅋㅋ', time: '19:48', read: true },
+          { type: 'date', textJp: '今日', textKr: '오늘' },
+          { from: 'other', textJp: '韓国の飯うまい？高校生活どう？', textKr: '한국 밥 맛있어? 고등학교 생활은 어때?', time: '21:02' },
+          { from: 'me', textJp: '受験大変だけどなんとかやってるよ', textKr: '입시 힘들긴 한데 어떻게든 지내고 있어', time: '21:08', read: true },
+          { from: 'other', textJp: '俺もいつか韓国遊びに行くわ〜', textKr: '나도 언젠가 한국 놀러 갈게~', time: '21:12' },
+          { from: 'me', textJp: 'まじ？来たらうまいもん案内するよ', textKr: '진짜? 오면 맛있는 데 데려가 줄게', time: '21:15', read: true }
+        ]
+      },
+      mom: {
+        nameJp: 'お母さん', nameKr: '엄마',
+        color: '#f783ac', time: '23:40', unread: 1,
+        messages: [
+          { type: 'date', textJp: '今日', textKr: '오늘' },
+          { from: 'other', textJp: '陸、明日の夕飯ハンバーグでいい？', textKr: '리쿠, 내일 저녁 함박스테이크 괜찮니?', time: '20:15' },
+          { from: 'me', textJp: 'うんありがとう！', textKr: '응 고마워!', time: '20:22', read: true },
+          { from: 'other', textJp: '遅くならないうちに帰ってきなさいよ', textKr: '너무 늦지 않게 들어와라', time: '23:40' }
+        ]
+      },
+      haruto: {
+        nameJp: 'ハルト', nameKr: '하루토',
+        color: '#4dabf7', time: '6/25', unread: 0,
+        messages: [
+          { type: 'date', textJp: '6月25日(火)', textKr: '6월 25일(화)' },
+          { from: 'other', textJp: '韓国の夏って日本より暑い？', textKr: '한국 여름 일본보다 더워?', time: '18:10' },
+          { from: 'me', textJp: '同じくらい暑いし梅雨だるい笑', textKr: '비슷하게 덥고 장마 귀찮아ㅋㅋ', time: '18:16', read: true }
+        ]
+      },
+      jimoto: {
+        nameJp: '地元メンツ (4)', nameKr: '고향 친구들 (4)',
+        color: '#8ce99a', time: '6/24', unread: 0,
+        messages: [
+          { type: 'date', textJp: '6月24日(月)', textKr: '6월 24일(월)' },
+          { from: 'other', senderJp: 'ソウタ', senderKr: '소우타', textJp: 'りく夏休み日本帰ってくる？', textKr: '리쿠 여름방학에 일본 와?', time: '18:22' },
+          { from: 'me', textJp: '受験終わったら帰るわ〜！', textKr: '수능 끝나면 갈게~!', time: '18:35', read: true }
+        ]
+      },
+      souta: {
+        nameJp: 'ソウタ', nameKr: '소우타',
+        color: '#ffd43b', time: '6/20', unread: 0,
+        messages: [
+          { type: 'date', textJp: '6月20日(木)', textKr: '6월 20일(목)' },
+          { from: 'other', textJp: 'そのスニーカーどこで買ったん？', textKr: '그 스니커즈 어디서 샀어?', time: '22:04' },
+          { from: 'me', textJp: '韓国のサイト！今度リンク送るわ', textKr: '한국 사이트! 담에 링크 보내줄게', time: '22:10', read: true }
+        ]
+      }
+    };
+
+    /* =========================================
+       YOUTUBE DATA (13 Videos, Pure Black Thumbnails, NO Apple Music Songs)
+    ========================================= */
+    const YT_VIDEOS = [
+      { titleJp: '한국 여자가 호감 있을 때 무의식적으로 하는 행동 5가지', titleKr: '한국 여자가 호감 있을 때 무의식적으로 하는 행동 5가지', chJp: '연애심리연구소', chKr: '연애심리연구소', cat: 'love', viewsJp: '64万回視聴 · 2か月前', viewsKr: '조회수 64만회 · 2개월 전', dur: '10:24', commentJp: '귀 빨개지는 건 진짜 숨길 수가 없더라ㅋㅋ', commentKr: '귀 빨개지는 건 진짜 숨길 수가 없더라ㅋㅋ' },
+      { titleJp: '元カノの誕生日に連絡すべき？未練を断ち切るための心理テスト', titleKr: '전여친 생일에 연락해야 할까? 미련 끊어내는 심리테스트', chJp: '恋愛ラボCh', chKr: '연애연구소Ch', cat: 'love', viewsJp: '19万回視聴 · 1年前', viewsKr: '조회수 19만회 · 1년 전', dur: '11:42', commentJp: '送るか迷ってる時点で本当はまだ好きなんだよな…', commentKr: '보낼지 고민하는 시점에서 사실 아직 좋아하는 거지…' },
+      { titleJp: '홍대 스트릿 패션 쇼핑 브이로그 | 고딩 여름 데일리룩 추천', titleKr: '홍대 스트릿 패션 쇼핑 브이로그 | 고딩 여름 데일리룩 추천', chJp: '민수룩 MINSU', chKr: '민수룩 MINSU', cat: 'fashion', viewsJp: '28万回視聴 · 3週間前', viewsKr: '조회수 28만회 · 3주 전', dur: '14:18', commentJp: '오버핏 셔츠 코디 너무 깔끔해서 바로 따라 샀어요', commentKr: '오버핏 셔츠 코디 너무 깔끔해서 바로 따라 샀어요' },
+      { titleJp: '『君の膵臓をたべたい』何度観ても泣ける名シーン解説【恋愛映画】', titleKr: '『너의 췌장을 먹고 싶어』 몇 번 봐도 우는 명장면 해설 [로맨스 영화]', chJp: 'シネマ語り', chKr: '시네마 토크', cat: 'movie', viewsJp: '51万回視聴 · 8か月前', viewsKr: '조회수 51만회 · 8개월 전', dur: '16:05', commentJp: '高校生の時に観て一生忘れられない映画になった', commentKr: '고등학생 때 보고 평생 못 잊을 영화가 됐다' },
+      { titleJp: '韓国ファッション好き男子が選ぶ！夏に着たいシンプルコーデ7選', titleKr: '한국 패션 좋아하는 남자가 뽑은 여름 심플 코디 7선', chJp: 'REN / Fashion', chKr: 'REN / 패션', cat: 'fashion', viewsJp: '12万回視聴 · 1か月前', viewsKr: '조회수 12만회 · 1개월 전', dur: '9:52', commentJp: '黒スラックスに白Tが一番間違いない', commentKr: '검정 슬랙스에 흰티가 제일 실패 없음' },
+      { titleJp: '인생 로맨스 영화 TOP 5 | 새벽에 혼자 보면 여운 미침', titleKr: '인생 로맨스 영화 TOP 5 | 새벽에 혼자 보면 여운 미침', chJp: '무비어클락', chKr: '무비어클락', cat: 'movie', viewsJp: '83万回視聴 · 5か月前', viewsKr: '조회수 83만회 · 5개월 전', dur: '18:30', commentJp: '어바웃 타임이랑 라라랜드는 진짜 매년 다시 보게 됨', commentKr: '어바웃 타임이랑 라라랜드는 진짜 매년 다시 보게 됨' },
+      { titleJp: '『四月は君の嘘』最終話が神回すぎる理由を徹底考察【アニメ】', titleKr: '『4월은 너의 거짓말』 최종화가 레전드인 이유 철저 분석 [애니]', chJp: 'アニオタ部屋', chKr: '애니오타쿠 방', cat: 'anime', viewsJp: '112万回視聴 · 2年前', viewsKr: '조회수 112만회 · 2년 전', dur: '13:47', commentJp: '手紙のシーンで毎回号泣する', commentKr: '편지 장면에서 매번 오열함' },
+      { titleJp: '이별 후 전여친 카톡 읽씹당했을 때 현실적인 대처법', titleKr: '이별 후 전여친 카톡 읽씹당했을 때 현실적인 대처법', chJp: '솔직연애상담', chKr: '솔직연애상담', cat: 'love', viewsJp: '37万回視聴 · 6か月前', viewsKr: '조회수 37만회 · 6개월 전', dur: '8:19', commentJp: '읽씹이 제일 확실한 거절이라는 말이 뼈아프네', commentKr: '읽씹이 제일 확실한 거절이라는 말이 뼈아프네' },
+      { titleJp: '여름 남친룩의 정석! 10만원으로 완성하는 무신사 코디', titleKr: '여름 남친룩의 정석! 10만원으로 완성하는 무신사 코디', chJp: '코디장인', chKr: '코디장인', cat: 'fashion', viewsJp: '45万回視聴 · 2週間前', viewsKr: '조회수 45만회 · 2주 전', dur: '12:11', commentJp: '학생도 부담 없이 입기 좋은 코디라 좋네요', commentKr: '학생도 부담 없이 입기 좋은 코디라 좋네요' },
+      { titleJp: '青春恋愛アニメおすすめ10選！甘酸っぱくて切ない名作まとめ', titleKr: '청춘 로맨스 애니 추천 10선! 풋풋하고 애틋한 명작 모음', chJp: 'アニメまとめTV', chKr: '애니모음TV', cat: 'anime', viewsJp: '29万回視聴 · 4か月前', viewsKr: '조회수 29만회 · 4개월 전', dur: '15:03', commentJp: 'アオハライドと君に届けは外せない', commentKr: '아오하라이드랑 너에게 닿기를은 못 빼지' },
+      { titleJp: '연상 누나랑 헤어지고 후폭풍 올 때 꼭 봐야 하는 영상', titleKr: '연상 누나랑 헤어지고 후폭풍 올 때 꼭 봐야 하는 영상', chJp: '새벽상담소', chKr: '새벽상담소', cat: 'love', viewsJp: '21万回視聴 · 9か月前', viewsKr: '조회수 21만회 · 9개월 전', dur: '9:34', commentJp: '동생 같다는 말이 제일 서럽더라…', commentKr: '동생 같다는 말이 제일 서럽더라…' },
+      { titleJp: '『花束みたいな恋をした』ラストシーンに隠された本当の意味', titleKr: '『꽃다발 같은 사랑을 했다』 마지막 장면에 숨겨진 진짜 의미', chJp: '映画ノート', chKr: '영화노트', cat: 'movie', viewsJp: '74万回視聴 · 1年前', viewsKr: '조회수 74만회 · 1년 전', dur: '14:55', commentJp: 'イヤホン片耳ずつのシーンが切なすぎる', commentKr: '이어폰 한쪽씩 나눠 끼는 장면이 너무 애틋함' },
+      { titleJp: '성수동 편집샵 투어 & 일본 빈티지 샵 추천 브이로그', titleKr: '성수동 편집샵 투어 & 일본 빈티지 샵 추천 브이로그', chJp: '지훈 VLOG', chKr: '지훈 VLOG', cat: 'fashion', viewsJp: '15万回視聴 · 1か月前', viewsKr: '조회수 15만회 · 1개월 전', dur: '11:08', commentJp: '분위기 미쳤다 시험 끝나고 꼭 가봐야지', commentKr: '분위기 미쳤다 시험 끝나고 꼭 가봐야지' }
+    ];
+
+    /* =========================================
+       YAHOO!知恵袋 DATA (4 Original 고3 Questions, 100% Translatable)
+    ========================================= */
+    const CHIE_QUESTIONS = [
+      {
+        id: 'q1', status: 'open',
+        statusJp: '回答受付中', statusKr: '답변 접수중',
+        date: '2024/05/28 23:40',
+        catJp: '恋愛相談、人間関係の悩み', catKr: '연애 상담, 인간관계 고민',
+        titleJp: '元カノの誕生日に連絡するのってやっぱり未練がましいですか？',
+        titleKr: '전여친 생일에 연락하는 건 역시 미련 남아 보일까요?',
+        bodyJp: '高3男子です。去年の冬に1歳年上の韓国人の彼女に「もう弟にしか見えない、ときめかない」と言われて振られました。来月の彼女の誕生日に一言だけおめでとうと送るのは迷惑でしょうか。自分の誕生日が次の日なので余計に忘れられません。',
+        bodyKr: '고3 남학생입니다. 작년 겨울에 1살 연상 한국인 여자친구한테 "이젠 동생으로밖에 안 보인다, 안 설렌다"는 말을 듣고 차였습니다. 다음 달 누나 생일에 딱 한마디만 축하한다고 보내는 건 민폐일까요? 제 생일이 바로 다음 날이라 더 못 잊겠습니다.',
+        views: 214,
+        answers: [
+          {
+            user: 'haru_09', date: '2024/05/29 00:12', best: true,
+            textJp: '返事を期待せず、自分の区切りとして一言だけ送るならアリだと思います。ただ既読無視される覚悟だけはしておいた方がいいですよ。',
+            textKr: '답장을 기대하지 않고 본인 마음을 정리하는 의미로 한마디만 보내는 건 괜찮다고 생각해요. 다만 읽씹당할 각오만은 해두는 게 좋을 겁니다.'
+          }
+        ],
+        commentJp: '覚悟して、当日になったら考えてみます。ありがとうございます。',
+        commentKr: '각오하고 당일 되면 다시 생각해 볼게요. 감사합니다.'
+      },
+      {
+        id: 'q2', status: 'solved',
+        statusJp: '解決済み', statusKr: '해결됨',
+        date: '2024/04/18 22:15',
+        catJp: '恋愛相談、人間関係の悩み', catKr: '연애 상담, 인간관계 고민',
+        titleJp: '席替えでわざわざ同じ隣の席に交換してもらったのって、どういう心理なんでしょうか',
+        titleKr: '자리 바꾸기에서 굳이 똑같은 옆자리로 바꿔달라고 한 건 무슨 심리일까요',
+        bodyJp: '韓国の高校に通う高3です。席替えで別の席を引いたのに、無意識に班長に頼んでまた同じ静かな女の子の隣に交換してもらいました。まだ元カノが忘れられないはずなのに、なんであんなことしたのか自分でもよく分かりません。',
+        bodyKr: '한국 고등학교 다니는 고3입니다. 자리 바꾸기에서 다른 번호를 뽑았는데도 무의식중에 반장한테 부탁해서 또 그 조용한 여자애 옆자리로 바꿨습니다. 아직 전여친을 못 잊었을 텐데 왜 그랬는지 저도 잘 모르겠어요.',
+        views: 492,
+        answers: [
+          {
+            user: 'momo_tea', date: '2024/04/18 23:02', best: true,
+            textJp: '完全に無意識に惹かれ始めてますよ（笑）わざわざ席を交換してまで隣にいたいって、ただのクラスメイトにはしない行動です。',
+            textKr: '완전히 무의식중에 끌리기 시작한 거예요ㅋㅋ 굳이 자리까지 바꿔가며 옆에 앉고 싶어 하는 건 그냥 같은 반 친구한테는 안 하는 행동입니다.'
+          }
+        ],
+        commentJp: 'いや、ただ隣にいると楽なだけだと思いますが…回答ありがとうございます。',
+        commentKr: '아니, 그냥 옆에 있으면 편해서 그런 것 같은데… 답변 감사합니다.'
+      },
+      {
+        id: 'q3', status: 'solved',
+        statusJp: '解決済み', statusKr: '해결됨',
+        date: '2024/06/09 21:50',
+        catJp: '恋愛相談、人間関係の悩み', catKr: '연애 상담, 인간관계 고민',
+        titleJp: 'からかうとすぐ耳まで赤くなる女子って、嫌がってるんですか？',
+        titleKr: '장난치면 바로 귀까지 빨개지는 여자애, 싫어하는 건가요?',
+        bodyJp: '隣の席の女の子なんですが、普段は人見知りでクールっぽいのに、ちょっとした冗談を言うとすぐ耳まで真っ赤になります。嫌がられてるならからかうのをやめた方がいいでしょうか？',
+        bodyKr: '옆자리 여자애인데 평소엔 낯가리고 쿨해 보이는데, 별거 아닌 장난만 쳐도 바로 귀까지 빨개집니다. 싫어하는 거라면 장난 그만 치는 게 나을까요?',
+        views: 368,
+        answers: [
+          {
+            user: 'sora_kr', date: '2024/06/09 22:18', best: true,
+            textJp: '嫌がってたら赤くなる前に冷たい目で見られます（笑）照れてるか意識してる可能性が高いですよ！',
+            textKr: '싫어하는 거면 빨개지기 전에 차갑게 쳐다봅니다ㅋㅋ 부끄러워하거나 의식하고 있을 가능성이 높아요!'
+          }
+        ],
+        commentJp: '嫌われてないなら良かったです。ありがとうございます！',
+        commentKr: '싫어하는 게 아니라니 다행이네요. 감사합니다!'
+      },
+      {
+        id: 'q4', status: 'solved',
+        statusJp: '解決済み', statusKr: '해결됨',
+        date: '2024/03/22 20:30',
+        catJp: '学校、人間関係の悩み', catKr: '학교, 인간관계 고민',
+        titleJp: '韓国人の彼女・女友達とのカカオトークの距離感について',
+        titleKr: '한국인 여자친구·여사친과의 카카오톡 거리감에 대해서',
+        bodyJp: '中学から韓国に住んでいますが、カカオトークの返信速度や絵文字のニュアンスが未だに難しいです。そっけない返事でも普通に仲良しのことはありますか？',
+        bodyKr: '중학교 때부터 한국에 살고 있는데, 카카오톡 답장 속도나 이모티콘 뉘앙스가 아직도 어렵습니다. 뚝뚝 끊기는 답장이어도 원래 친한 사이일 수 있나요?',
+        views: 285,
+        answers: [
+          {
+            user: 'k_2024', date: '2024/03/22 21:05', best: true,
+            textJp: '韓国は「ㅇㅇ」とか短文で返す子も多いので、文字だけ見て落ち込まなくて大丈夫ですよ！直接話した時の雰囲気を信じた方がいいです。',
+            textKr: '한국은 "ㅇㅇ"처럼 단답으로 보내는 애들도 많아서 텍스트만 보고 실망 안 하셔도 돼요! 직접 말할 때 분위기를 믿는 게 낫습니다.'
+          }
+        ],
+        commentJp: 'なるほど、少し安心しました。ありがとうございます。',
+        commentKr: '그렇군요, 조금 안심됐습니다. 감사합니다.'
+      }
+    ];
+
+    /* =========================================
+       CALENDAR EVENTS (100% Translatable)
+    ========================================= */
+    const CAL_EVENTS = {
+      '6-4': [{ titleJp: '6月模擬試験', titleKr: '6월 모의고사', timeJp: '終日', timeKr: '하루 종일', color: '#FF9500' }],
+      '6-14': [{ titleJp: '放課後 映画', titleKr: '방과 후 영화', timeJp: '17:30', timeKr: '17:30', color: '#007AFF' }],
+      '6-21': [{ titleJp: '美容院', titleKr: '미용실', timeJp: '17:00', timeKr: '17:00', color: '#AF52DE' }],
+      '6-27': [{ titleJp: '...', titleKr: '...', timeJp: '終日', timeKr: '하루 종일', color: '#FF3B30' }],
+      '6-28': [{ titleJp: '誕生日', titleKr: '생일', timeJp: '終日', timeKr: '하루 종일', color: '#34C759' }],
+      '7-1': [{ titleJp: '期末テスト', titleKr: '기말고사', timeJp: '終日', timeKr: '하루 종일', color: '#FF3B30' }],
+      '7-19': [{ titleJp: '夏休み開始', titleKr: '여름방학 시작', timeJp: '終日', timeKr: '하루 종일', color: '#34C759' }]
+    };
+
+    /* =========================================
+       HOME SCREEN ICONS
+    ========================================= */
+    function getCalendarIconSvg() {
+      const dow = state.isMidnight ? t('金', '금') : t('木', '목');
+      const day = state.isMidnight ? '28' : '27';
+      return `<svg viewBox="0 0 60 60" width="60" height="60"><rect width="60" height="60" fill="#fff"/><text x="30" y="18" text-anchor="middle" fill="#FF3B30" font-size="11.5" font-weight="700">${dow}</text><text x="30" y="47" text-anchor="middle" fill="#111" font-size="30" font-weight="300">${day}</text></svg>`;
+    }
+
+    const APP_ICONS = {
+      kakao: { labelJp: 'カカオトーク', labelKr: '카카오톡', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><rect width="60" height="60" fill="#FEE500"/><path d="M30 14C19.5 14 11 20.6 11 28.8c0 5.2 3.5 9.8 8.7 12.4l-1.9 7c-.2.6.5 1.1 1 .8l8.1-5.4c1 .1 2 .2 3.1.2 10.5 0 19-6.6 19-15S40.5 14 30 14z" fill="#3A1D1D"/><text x="30" y="32" text-anchor="middle" fill="#FEE500" font-size="9.5" font-weight="800">TALK</text></svg>` },
+      line: { labelJp: 'LINE', labelKr: 'LINE', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><rect width="60" height="60" fill="#06C755"/><path d="M30 14c-10.2 0-18.5 6.6-18.5 14.8 0 7.3 6.5 13.4 15.3 14.6.6.1 1.4.4 1.6 1 .2.5.1 1.4.1 1.9l-.3 1.5c-.1.4-.4 1.7 1.5.9 1.9-.8 10-5.9 13.7-10.1 2.5-2.8 3.6-5.9 3.6-9.8C47 20.6 39.4 14 30 14z" fill="#fff"/><text x="30" y="32.5" text-anchor="middle" fill="#06C755" font-size="10.5" font-weight="900">LINE</text></svg>` },
+      music: { labelJp: 'ミュージック', labelKr: '음악', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><defs><linearGradient id="amg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FC5C7D"/><stop offset="100%" stop-color="#FA233B"/></linearGradient></defs><rect width="60" height="60" fill="url(#amg)"/><path d="M24 41V20l18-3.5V37" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20.5" cy="41.5" r="4.5" fill="#fff"/><circle cx="38.5" cy="37.5" r="4.5" fill="#fff"/></svg>` },
+      chie: { labelJp: '知恵袋', labelKr: '지식인', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><rect width="60" height="60" fill="#fff"/><rect x="0" y="0" width="60" height="14" fill="#FF0033"/><text x="30" y="10.5" text-anchor="middle" fill="#fff" font-size="8" font-weight="800">Yahoo!</text><circle cx="30" cy="36" r="14" fill="#1C75BC"/><text x="30" y="42" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">知</text></svg>` },
+      calendar: { labelJp: 'カレンダー', labelKr: '캘린더', svg: getCalendarIconSvg },
+      instagram: { labelJp: 'Instagram', labelKr: 'Instagram', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><defs><radialGradient id="igg" cx="30%" cy="107%" r="150%"><stop offset="0%" stop-color="#fdf497"/><stop offset="45%" stop-color="#fd5949"/><stop offset="60%" stop-color="#d6249f"/><stop offset="90%" stop-color="#285AEB"/></radialGradient></defs><rect width="60" height="60" fill="url(#igg)"/><rect x="14" y="14" width="32" height="32" rx="9" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="30" cy="30" r="7.5" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="39.5" cy="20.5" r="2.2" fill="#fff"/></svg>` },
+      youtube: { labelJp: 'YouTube', labelKr: 'YouTube', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><rect width="60" height="60" fill="#fff"/><rect x="10" y="17" width="40" height="26" rx="7" fill="#FF0000"/><polygon points="26,24 38,30 26,36" fill="#fff"/></svg>` },
+      notes: { labelJp: 'メモ', labelKr: '메모', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><rect width="60" height="60" fill="#fff"/><rect width="60" height="17" fill="#FFD60A"/><line x1="0" y1="27" x2="60" y2="27" stroke="#e5e5ea" stroke-width="1.2"/><line x1="0" y1="37" x2="60" y2="37" stroke="#e5e5ea" stroke-width="1.2"/><line x1="0" y1="47" x2="60" y2="47" stroke="#e5e5ea" stroke-width="1.2"/></svg>` },
+      settings: { labelJp: '設定', labelKr: '설정', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><rect width="60" height="60" fill="#8E8E93"/><circle cx="30" cy="30" r="15" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="6 4"/><circle cx="30" cy="30" r="7" fill="none" stroke="#fff" stroke-width="3"/></svg>` }
+    };
+
+    function getKakaoUnreadTotal() {
+      return Object.values(KAKAO_CHATS).reduce((sum, c) => sum + (c.unread || 0), 0);
+    }
+    function getLineUnreadTotal() {
+      return Object.values(LINE_CHATS).reduce((sum, c) => sum + (c.unread || 0), 0);
+    }
+
+    function renderLockAndPasscodeTexts() {
+      document.getElementById('lock-date').textContent = state.isMidnight
+        ? t('6月28日 金曜日', '6월 28일 금요일')
+        : t('6月27日 木曜日', '6월 27일 목요일');
+      document.getElementById('lock-swipe-hint').textContent = t('上にスワイプしてロック解除', '위로 쓸어올려 잠금 해제');
+      document.getElementById('pc-title').textContent = t('パスコードを入力', '암호 입력');
+      document.getElementById('pc-emergency').textContent = t('緊急', '긴급 상황');
+      document.getElementById('pc-cancel').textContent = enteredPin.length > 0 ? t('削除', '지우기') : t('キャンセル', '취소');
+
+      document.getElementById('lock-notifs').innerHTML = `
+        <div class="lock-notif" onclick="showPasscode()">
+          <div class="ln-icon" style="background:#06C755;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 4C6.9 4 3 7.2 3 11.1c0 3.5 3.1 6.4 7.3 7 .3.1.7.2.8.5.1.3 0 .7 0 1l-.1.7c0 .2-.2.8.7.4.9-.4 4.8-2.8 6.5-4.8 1.2-1.3 1.8-2.9 1.8-4.8C20 7.2 16.5 4 12 4z"/></svg>
+          </div>
+          <div class="ln-body">
+            <div class="ln-head"><span class="ln-title">${t('お母さん', '엄마')}</span><span class="ln-time">${t('19分前', '19분 전')}</span></div>
+            <div class="ln-text">${t('遅くならないうちに帰ってきなさいよ', '너무 늦지 않게 들어와라')}</div>
+          </div>
+        </div>`;
+    }
+
+    function renderHomeIcons() {
+      const gridApps = ['calendar', 'notes', 'instagram', 'youtube', 'settings'];
+      const dockApps = ['kakao', 'line', 'music', 'chie'];
+      const ktUnread = getKakaoUnreadTotal();
+      const lnUnread = getLineUnreadTotal();
+
+      const makeIcon = (id) => {
+        const badge = id === 'kakao' && ktUnread > 0
+          ? `<div class="app-badge">${ktUnread}</div>`
+          : id === 'line' && lnUnread > 0
+            ? `<div class="app-badge">${lnUnread}</div>`
+            : '';
+        return `
+          <div class="app-item" onclick="openApp('${id}')">
+            <div class="app-icon-holder">
+              ${badge}
+              <div class="app-icon-wrap">${APP_ICONS[id].svg()}</div>
+            </div>
+            <div class="app-label">${t(APP_ICONS[id].labelJp, APP_ICONS[id].labelKr)}</div>
+          </div>`;
+      };
+
+      document.getElementById('home-app-grid').innerHTML = gridApps.map(makeIcon).join('');
+      document.getElementById('home-dock').innerHTML = dockApps.map(makeIcon).join('');
+
+      document.getElementById('wc-day').textContent = state.isMidnight ? t('金曜日', '금요일') : t('木曜日', '목요일');
+      document.getElementById('wc-num').textContent = state.isMidnight ? '28' : '27';
+      document.getElementById('wc-event').textContent = state.isMidnight ? t('誕生日', '생일') : '...';
+      updateMusicWidget();
+    }
+
+    function updateMusicWidget() {
+      const tr = PLAYLIST[state.musicTrackIndex];
+      document.getElementById('widget-music-art').innerHTML = tr.art;
+      document.getElementById('widget-music-title').textContent = tr.title;
+      document.getElementById('widget-music-artist').textContent = tr.artist;
+    }
+
+    /* =========================================
+       MIDNIGHT BIRTHDAY SEQUENCE (10s AFTER UNLOCK)
+    ========================================= */
+    function showPushBanner(app, titleJp, titleKr, textJp, textKr, onClick) {
+      const banner = document.getElementById('push-banner');
+      const iconBg = app === 'kakao' ? '#FEE500' : '#06C755';
+      const iconSvg = app === 'kakao'
+        ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="#3A1D1D"><path d="M12 4C7 4 3 7.1 3 11c0 2.5 1.6 4.7 4.1 5.9l-.9 3.3c-.1.3.2.5.5.4l3.9-2.6c.4.1.9.1 1.4.1 5 0 9-3.1 9-7.1S17 4 12 4z"/></svg>`
+        : `<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M12 4C6.9 4 3 7.2 3 11.1c0 3.5 3.1 6.4 7.3 7 .3.1.7.2.8.5.1.3 0 .7 0 1l-.1.7c0 .2-.2.8.7.4.9-.4 4.8-2.8 6.5-4.8 1.2-1.3 1.8-2.9 1.8-4.8C20 7.2 16.5 4 12 4z"/></svg>`;
+
+      banner.innerHTML = `
+        <div class="ln-icon" style="background:${iconBg};">${iconSvg}</div>
+        <div class="ln-body">
+          <div class="ln-head"><span class="ln-title">${t(titleJp, titleKr)}</span><span class="ln-time">${t('今', '지금')}</span></div>
+          <div class="ln-text">${t(textJp, textKr)}</div>
+        </div>`;
+      banner.onclick = () => {
+        banner.classList.remove('show');
+        if (onClick) onClick();
+      };
+      banner.classList.add('show');
+      clearTimeout(pushHideTimer);
+      pushHideTimer = setTimeout(() => banner.classList.remove('show'), 3200);
+    }
+
+    function pushKakaoIncoming(chatId, msgs) {
+      const c = KAKAO_CHATS[chatId];
+      msgs.forEach(m => c.messages.push(m));
+      c.time = '오전 12:00';
+      if (activeApp !== 'kakao' || activeKakaoChatId !== chatId) {
+        c.unread += msgs.filter(m => m.type !== 'date').length;
+      }
+      renderHomeIcons();
+      if (activeApp === 'kakao' && !activeKakaoChatId) renderKakao();
+      if (activeKakaoChatId === chatId) renderKakaoMessages(chatId);
+    }
+
+    function pushLineIncoming(chatId, msgs) {
+      const c = LINE_CHATS[chatId];
+      msgs.forEach(m => c.messages.push(m));
+      c.time = '00:00';
+      if (activeApp !== 'line' || activeLineChatId !== chatId) {
+        c.unread += msgs.filter(m => m.type !== 'date').length;
+      }
+      renderHomeIcons();
+      if (activeApp === 'line' && !activeLineChatId) renderLine();
+      if (activeLineChatId === chatId) renderLineMessages(chatId);
+    }
+
+    function triggerMidnightBirthdayWave() {
+      if (state.midnightTriggered) return;
+      state.midnightTriggered = true;
+
+      // Flip clock & date to 00:00 (June 28)
+      state.isMidnight = true;
+      state.calSelectedDay = 28;
+      document.getElementById('sb-time').textContent = '00:00';
+      document.getElementById('lock-clock').textContent = '00:00';
+      renderLockAndPasscodeTexts();
+      renderHomeIcons();
+      if (activeApp === 'calendar') renderCalendar();
+
+      // 1. 3학년 5반 Group Chat Burst
+      pushKakaoIncoming('class35', [
+        { type: 'date', textJp: '2024年6月28日 金曜日', textKr: '2024년 6월 28일 금요일' },
+        { from: 'other', sender: '반장 정민', text: '오 12시 땡 리쿠 생축!!🎂', time: '오전 12:00' },
+        { from: 'other', sender: '영웅', text: '마에다 리쿠 생일 축하한다~~', time: '오전 12:00' },
+        { from: 'other', sender: '박수빈', text: '리쿠야 생일 축하해!!🥳', time: '오전 12:00' },
+        { from: 'other', sender: '강도현', text: '내일 매점 쏴라ㅋㅋ 생축', time: '오전 12:00' },
+        { from: 'other', sender: '하윤', text: '리쿠 생일 축하해~~', time: '오전 12:00' },
+        { from: 'other', sender: '준희', text: '생일 축하해 리쿠야!', time: '오전 12:00' }
+      ]);
+      showPushBanner('kakao', '3학년 5반', '3학년 5반', '반장 정민: 오 12시 땡 리쿠 생축!!🎂', '반장 정민: 오 12시 땡 리쿠 생축!!🎂', () => {
+        openApp('kakao'); openKakaoChat('class35');
+      });
+
+      // 2. 민제 (Fresh text + Gifticon card, NO offline dialogue)
+      setTimeout(() => {
+        pushKakaoIncoming('minjae', [
+          { type: 'date', textJp: '2024年6月28日 金曜日', textKr: '2024년 6월 28일 금요일' },
+          { from: 'other', text: '야 생축ㅋㅋ', time: '오전 12:00' },
+          { from: 'other', text: '아까부터 폰만 보더니 12시 땡치네', time: '오전 12:00' },
+          { from: 'other', isGift: true, giftTitle: '스타벅스 아이스 아메리카노 T + 케이크', time: '오전 12:00' }
+        ]);
+        showPushBanner('kakao', '민제', '민제', '선물과 메시지가 도착했습니다.', '선물과 메시지가 도착했습니다.', () => {
+          openApp('kakao'); openKakaoChat('minjae');
+        });
+      }, 2600);
+
+      // 3. 피방 4인팟 + Individual Friends (지훈, 수빈, 영웅)
+      setTimeout(() => {
+        pushKakaoIncoming('pc4', [
+          { type: 'date', textJp: '2024年6月28日 金曜日', textKr: '2024년 6월 28일 금요일' },
+          { from: 'other', sender: '영웅', text: '마리쿠 생축ㅋㅋㅋ 낼 피방비 쏴라', time: '오전 12:00' },
+          { from: 'other', sender: '김지훈', text: '생일 축하한다 인마!!', time: '오전 12:00' }
+        ]);
+        pushKakaoIncoming('jihoon', [
+          { type: 'date', textJp: '2024年6月28日 金曜日', textKr: '2024년 6월 28일 금요일' },
+          { from: 'other', text: '리쿠야 생축! 낼 학교에서 봐', time: '오전 12:00' }
+        ]);
+        pushKakaoIncoming('subin', [
+          { type: 'date', textJp: '2024年6月28日 金曜日', textKr: '2024년 6월 28일 금요일' },
+          { from: 'other', text: '리쿠야 생일 축하해!! 좋은 하루 보내🎂', time: '오전 12:00' }
+        ]);
+        pushKakaoIncoming('youngwoong', [
+          { type: 'date', textJp: '2024年6月28日 金曜日', textKr: '2024년 6월 28일 금요일' },
+          { from: 'other', text: '생축이다 낼 라멘ㄱ?', time: '오전 12:00' }
+        ]);
+        showPushBanner('kakao', '피방 4인팟', '피방 4인팟', '영웅: 마리쿠 생축ㅋㅋㅋ 낼 피방비 쏴라', '영웅: 마리쿠 생축ㅋㅋㅋ 낼 피방비 쏴라', () => {
+          openApp('kakao'); openKakaoChat('pc4');
+        });
+      }, 5200);
+
+      // 4. LINE — ユウシ & お母さん
+      setTimeout(() => {
+        pushLineIncoming('yuushi', [
+          { type: 'date', textJp: '6月28日(金)', textKr: '6월 28일(금)' },
+          { from: 'other', textJp: 'リク誕生日おめでとう〜！また今度うまいもん食べ行こう', textKr: '리쿠 생일 축하해~! 다음에 또 맛있는 거 먹으러 가자', time: '00:00' }
+        ]);
+        pushLineIncoming('mom', [
+          { type: 'date', textJp: '6月28日(金)', textKr: '6월 28일(금)' },
+          { from: 'other', textJp: '陸、お誕生日おめでとう🎂', textKr: '리쿠, 생일 축하해🎂', time: '00:00' }
+        ]);
+        showPushBanner('line', 'ユウシ', '유우시', 'リク誕生日おめでとう〜！また今度うまいもん食べ行こう', '리쿠 생일 축하해~! 다음에 또 맛있는 거 먹으러 가자', () => {
+          openApp('line'); openLineChat('yuushi');
+        });
+      }, 7800);
+
+      // 5. FINAL HIGHLIGHT BANNER — 김여주: 생일 축하해
+      setTimeout(() => {
+        pushKakaoIncoming('yeoju', [
+          { type: 'date', textJp: '2024年6月28日 金曜日', textKr: '2024년 6월 28일 금요일' },
+          { from: 'other', text: '생일 축하해', time: '오전 12:00' }
+        ]);
+        showPushBanner('kakao', '김여주', '김여주', '생일 축하해', '생일 축하해', () => {
+          openApp('kakao'); openKakaoChat('yeoju');
+        });
+      }, 11000);
+    }
+
+    /* =========================================
+       PASSCODE & LOCK SCREEN
+    ========================================= */
+    function initPasscodeKeypad() {
+      const keys = [
+        ['1', ''], ['2', 'ABC'], ['3', 'DEF'],
+        ['4', 'GHI'], ['5', 'JKL'], ['6', 'MNO'],
+        ['7', 'PQRS'], ['8', 'TUV'], ['9', 'WXYZ'],
+        ['', ''], ['0', ''], ['', '']
+      ];
+      document.getElementById('pc-keypad').innerHTML = keys.map(([num, sub]) => {
+        if (!num) return `<div class="pc-key empty"></div>`;
+        return `<button class="pc-key" onclick="pressPin('${num}')"><span class="num">${num}</span>${sub ? `<span class="sub">${sub}</span>` : ''}</button>`;
+      }).join('');
+
+      document.getElementById('pc-cancel').onclick = () => {
+        if (enteredPin.length > 0) {
+          enteredPin = enteredPin.slice(0, -1);
+          updatePinDots();
+        } else showLockScreen();
+      };
+    }
+
+    function pressPin(digit) {
+      if (enteredPin.length >= 4) return;
+      enteredPin += digit;
+      updatePinDots();
+      if (enteredPin.length === 4) {
+        if (enteredPin === CORRECT_PIN) {
+          setTimeout(unlockPhone, 130);
+        } else {
+          const dots = document.getElementById('pc-dots');
+          dots.classList.add('shake');
+          setTimeout(() => {
+            dots.classList.remove('shake');
+            enteredPin = '';
+            updatePinDots();
+          }, 440);
+        }
+      }
+    }
+
+    function updatePinDots() {
+      document.querySelectorAll('#pc-dots .pc-dot').forEach((d, i) => d.classList.toggle('filled', i < enteredPin.length));
+      document.getElementById('pc-cancel').textContent = enteredPin.length > 0 ? t('削除', '지우기') : t('キャンセル', '취소');
+    }
+
+    function showLockScreen() {
+      document.getElementById('passcode-screen').classList.add('hidden');
+      document.getElementById('lock-screen').classList.remove('hidden');
+    }
+
+    function showPasscode() {
+      enteredPin = '';
+      updatePinDots();
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('passcode-screen').classList.remove('hidden');
+    }
+
+    function unlockPhone() {
+      isUnlocked = true;
+      document.getElementById('passcode-screen').classList.add('hidden');
+      document.getElementById('lock-screen').classList.add('hidden');
+      document.getElementById('home-screen').classList.remove('hidden');
+      if (!state.midnightTriggered) {
+        setTimeout(triggerMidnightBirthdayWave, 10000);
+      }
+    }
+
+    function lockPhone() {
+      closeApp();
+      isUnlocked = false;
+      document.getElementById('home-screen').classList.add('hidden');
+      showLockScreen();
+    }
+
+    /* =========================================
+       NAVIGATION & DYNAMIC ISLAND AUDIO ENGINE
+    ========================================= */
+    const globalAudio = document.getElementById('global-audio');
+    globalAudio.addEventListener('ended', () => nextTrack());
+
+    function updateDynamicIsland() {
+      const di = document.getElementById('dynamic-island');
+      const showMini = state.musicPlaying && activeApp !== 'music';
+      if (showMini) {
+        const tr = PLAYLIST[state.musicTrackIndex];
+        di.classList.add('music-active');
+        di.innerHTML = `<div class="di-mini-art">${tr.art}</div><div class="di-wave"><span></span><span></span><span></span><span></span></div>`;
+      } else {
+        di.classList.remove('music-active');
+        di.innerHTML = `<div class="di-camera"></div>`;
+      }
+      if (state.diOverlayOpen) renderDynamicIslandOverlay();
+    }
+
+    function toggleDynamicIslandOverlay() {
+      if (!state.musicPlaying && !state.diOverlayOpen) return;
+      state.diOverlayOpen = !state.diOverlayOpen;
+      const ov = document.getElementById('di-overlay');
+      if (state.diOverlayOpen) { renderDynamicIslandOverlay(); ov.classList.add('open'); }
+      else ov.classList.remove('open');
+    }
+
+    function renderDynamicIslandOverlay() {
+      const tr = PLAYLIST[state.musicTrackIndex];
+      const ov = document.getElementById('di-overlay');
+      const pct = Math.min(100, (state.musicProgress / tr.seconds) * 100);
+      ov.innerHTML = `
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div onclick="state.diOverlayOpen=false;document.getElementById('di-overlay').classList.remove('open');openApp('music')" style="width:52px;height:52px;border-radius:12px;overflow:hidden;flex-shrink:0;cursor:pointer;">${tr.art}</div>
+          <div style="flex:1;min-width:0;" onclick="state.diOverlayOpen=false;document.getElementById('di-overlay').classList.remove('open');openApp('music')">
+            <div style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tr.title}</div>
+            <div style="font-size:12.5px;opacity:0.75;">${tr.artist}</div>
+          </div>
+          <button onclick="toggleDynamicIslandOverlay()" style="background:rgba(255,255,255,0.14);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button>
+        </div>
+        <div style="height:4px;background:rgba(255,255,255,0.2);border-radius:99px;margin:14px 0 6px;overflow:hidden;">
+          <div id="di-prog-fill" style="height:100%;width:${pct}%;background:#fff;border-radius:99px;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;opacity:0.65;margin-bottom:10px;">
+          <span id="di-cur">${fmtSec(state.musicProgress)}</span><span>${tr.duration}</span>
+        </div>
+        <div style="display:flex;justify-content:center;gap:36px;align-items:center;">
+          <button onclick="prevTrack()" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">⏮</button>
+          <button onclick="toggleMusicPlay()" style="background:none;border:none;color:#fff;font-size:28px;cursor:pointer;">${state.musicPlaying ? '❚❚' : '▶'}</button>
+          <button onclick="nextTrack()" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;">⏭</button>
+        </div>`;
+    }
+
+    function setSystemChrome(darkText) {
+      document.getElementById('status-bar').className = darkText ? 'dark-text' : 'light-text';
+      document.getElementById('home-indicator-zone').className = darkText ? 'dark-bar' : '';
+    }
+
+    function openApp(appId) {
+      activeApp = appId;
+      activeKakaoChatId = null;
+      activeLineChatId = null;
+      activeNoteId = null;
+      activeChieId = null;
+      activeYtIndex = null;
+      state.diOverlayOpen = false;
+      document.getElementById('di-overlay').classList.remove('open');
+      document.getElementById('app-layer').classList.add('open');
+      setSystemChrome(true);
+      updateDynamicIsland();
+
+      if (appId === 'kakao') renderKakao();
+      else if (appId === 'line') renderLine();
+      else if (appId === 'instagram') renderInstagram();
+      else if (appId === 'music') renderMusic();
+      else if (appId === 'youtube') renderYouTube();
+      else if (appId === 'chie') renderChie();
+      else if (appId === 'calendar') renderCalendar();
+      else if (appId === 'notes') renderNotes();
+      else if (appId === 'settings') renderSettings();
+    }
+
+    function closeApp() {
+      activeApp = null;
+      activeKakaoChatId = null;
+      activeLineChatId = null;
+      activeNoteId = null;
+      activeChieId = null;
+      activeYtIndex = null;
+      state.diOverlayOpen = false;
+      document.getElementById('di-overlay').classList.remove('open');
+      document.getElementById('app-layer').classList.remove('open');
+      setSystemChrome(false);
+      renderHomeIcons();
+      updateDynamicIsland();
+    }
+
+    const hiZone = document.getElementById('home-indicator-zone');
+    let swipeStartY = 0;
+    hiZone.addEventListener('click', () => {
+      if (activeApp) closeApp();
+      else if (!isUnlocked && !document.getElementById('lock-screen').classList.contains('hidden')) showPasscode();
+    });
+    hiZone.addEventListener('touchstart', e => { swipeStartY = e.touches[0].clientY; }, { passive: true });
+    hiZone.addEventListener('touchend', e => {
+      if (swipeStartY - e.changedTouches[0].clientY > 18) {
+        if (activeApp) closeApp();
+        else if (!isUnlocked) showPasscode();
+      }
+    }, { passive: true });
+
+    /* =========================================
+       APP 1: KAKAOTALK
+    ========================================= */
+    function renderKakao() {
+      const layer = document.getElementById('app-layer');
+      const isChats = state.kakaoTab === 'chats';
+      const ktUnread = getKakaoUnreadTotal();
+
+      let bodyHtml = '';
+      if (isChats) {
+        bodyHtml = Object.entries(KAKAO_CHATS).map(([id, c]) => {
+          const last = c.messages[c.messages.length - 1];
+          const lastText = last.isGift ? '선물과 메시지가 도착했습니다.' : (last.textJp ? t(last.textJp, last.textKr) : last.text);
+          return `
+            <div class="kt-row" onclick="openKakaoChat('${id}')">
+              <div class="avatar" style="width:48px;height:48px;background:${c.color};color:${c.darkText ? '#111' : '#fff'};font-size:17px;">${c.name[0]}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;gap:4px;">
+                  <span style="font-size:15px;font-weight:600;">${c.name}</span>
+                  ${c.isChannel ? `<span class="verified-badge">✓</span>` : ''}
+                  ${c.count ? `<span style="font-size:12px;color:#8e8e93;">${c.count}</span>` : ''}
+                </div>
+                <div style="font-size:13px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${lastText}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+                <span style="font-size:11px;color:#999;">${c.time}</span>
+                ${c.unread > 0 ? `<span style="background:#FF3B30;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:10px;">${c.unread}</span>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+      } else {
+        const bdayName = state.isMidnight ? '리쿠 🎂' : '누나 🎂';
+        const bdayColor = state.isMidnight ? '#2b3d63' : '#c4a7b0';
+        const favs = KAKAO_FRIENDS.filter(f => KAKAO_FAVORITES.includes(f.id));
+        bodyHtml = `
+          <div class="kt-row" style="padding:14px 16px;border-bottom:0.5px solid #eee;">
+            <div class="avatar" style="width:56px;height:56px;background:linear-gradient(135deg,#2b3d63,#566c96);font-size:19px;">리</div>
+            <div><div style="font-size:16px;font-weight:700;">리쿠</div></div>
+          </div>
+          <div style="padding:10px 16px 4px;font-size:12px;color:#888;">${t('今日が誕生日の友だち', '오늘 생일인 친구')} 1</div>
+          <div class="kt-row" onclick="${state.isMidnight ? '' : `openKakaoChat('ex')`}">
+            <div class="avatar" style="width:42px;height:42px;background:${bdayColor};">${bdayName[0]}</div>
+            <div style="flex:1;font-size:15px;font-weight:600;">${bdayName}</div>
+            <span style="border:1px solid #ff4d4f;color:#ff4d4f;font-size:11px;padding:3px 9px;border-radius:12px;">${t('ギフト', '선물하기')}</span>
+          </div>
+          <div style="padding:10px 16px 4px;font-size:12px;color:#888;border-top:0.5px solid #eee;">${t('お気に入り', '즐겨찾기')} ${favs.length}</div>
+          ${favs.map(f => `
+            <div class="kt-row" onclick="${KAKAO_CHATS[f.id] ? `openKakaoChat('${f.id}')` : ''}">
+              <div class="avatar" style="width:42px;height:42px;background:${f.color};">${f.name[0]}</div>
+              <div style="flex:1;"><div style="font-size:15px;font-weight:500;">${f.name}</div><div style="font-size:12px;color:#888;">${f.status}</div></div>
+            </div>`).join('')}
+          <div style="padding:10px 16px 4px;font-size:12px;color:#888;border-top:0.5px solid #eee;">${t('チャンネル', '채널')} ${KAKAO_CHANNELS.length}</div>
+          <div class="kt-row" onclick="openKakaoChat('ch_musinsa')">
+            <div class="avatar" style="width:42px;height:42px;background:#111;">Ch</div>
+            <div style="flex:1;font-size:14.5px;font-weight:500;">${t('チャンネル', '채널')} (${KAKAO_CHANNELS.map(x=>x.name).slice(0,3).join(', ')} ...)</div>
+          </div>
+          <div style="padding:10px 16px 4px;font-size:12px;color:#888;border-top:0.5px solid #eee;">${t('友だち', '친구')} ${KAKAO_FRIENDS.length}</div>
+          ${KAKAO_FRIENDS.map(f => `
+            <div class="kt-row" onclick="${KAKAO_CHATS[f.id] ? `openKakaoChat('${f.id}')` : ''}">
+              <div class="avatar" style="width:42px;height:42px;background:${f.color};">${f.name[0]}</div>
+              <div style="flex:1;">
+                <div style="font-size:15px;font-weight:500;">${f.name}</div>
+                ${f.status ? `<div style="font-size:12px;color:#888;">${f.status}</div>` : ''}
+              </div>
+            </div>`).join('')}`;
+      }
+
+      layer.innerHTML = `
+        <div class="app-view">
+          <div class="app-header">
+            <h1>${isChats ? t('トーク', '채팅') : t('友だち', '친구')}</h1>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <div class="scroll-area">${bodyHtml}</div>
+          <div class="app-tabs">
+            <button class="tab-btn ${!isChats ? 'active' : ''}" onclick="state.kakaoTab='friends';renderKakao()"><span>${t('友だち', '친구')}</span></button>
+            <button class="tab-btn ${isChats ? 'active' : ''}" onclick="state.kakaoTab='chats';renderKakao()">
+              ${ktUnread > 0 ? `<span class="tab-badge">${ktUnread}</span>` : ''}
+              <span>${t('トーク', '채팅')}</span>
+            </button>
+            <button class="tab-btn"><span>${t('オープン', '오픈채팅')}</span></button>
+            <button class="tab-btn"><span>${t('ショッピング', '쇼핑')}</span></button>
+            <button class="tab-btn"><span>${t('その他', '더보기')}</span></button>
+          </div>
+        </div>`;
+    }
+
+    function openKakaoChat(chatId, skipAnim) {
+      const c = KAKAO_CHATS[chatId];
+      if (!c) return;
+      activeKakaoChatId = chatId;
+      c.unread = 0;
+      renderHomeIcons();
+
+      const view = document.querySelector('#app-layer .app-view');
+      const existing = view.querySelector('.sub-screen');
+      if (existing) existing.remove();
+
+      const sub = document.createElement('div');
+      sub.className = 'sub-screen kt-chatroom';
+      if (skipAnim) sub.style.animation = 'none';
+      sub.innerHTML = `
+        <div class="app-header kt-chat-header">
+          <button class="back-btn" onclick="activeKakaoChatId=null;this.closest('.sub-screen').remove();renderKakao()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            <span style="font-weight:700;font-size:16px;margin-left:4px;">${c.name}${c.isChannel ? `<span class="verified-badge">✓</span>` : ''}${c.count ? ` <span style="opacity:0.55;font-weight:500;">${c.count}</span>` : ''}</span>
+          </button>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </div>
+        <div class="chat-messages" id="kt-msgs"></div>
+        <div class="chat-input-bar">
+          <span style="color:#8e8e93;font-weight:700;padding:0 4px;">#</span>
+          <input class="chat-input" id="kt-input" placeholder="${t('メッセージを入力', '메시지 입력')}" />
+          <button class="chat-send-btn" onclick="sendKakaoMsg('${chatId}')">↑</button>
+        </div>`;
+      view.appendChild(sub);
+      renderKakaoMessages(chatId);
+    }
+
+    function renderKakaoMessages(chatId) {
+      const c = KAKAO_CHATS[chatId];
+      const box = document.getElementById('kt-msgs');
+      if (!box) return;
+      box.innerHTML = c.messages.map(m => {
+        if (m.type === 'date') return `<div class="chat-date-pill">${t(m.textJp, m.textKr)}</div>`;
+        const txt = m.textJp ? t(m.textJp, m.textKr) : m.text;
+        if (m.from === 'me') {
+          return `
+            <div class="msg-row me">
+              <div class="msg-bubble kt-bubble-me" style="white-space:pre-line;">${txt}</div>
+              <div class="msg-meta">
+                ${m.unread ? `<span class="kt-unread-one">1</span>` : ''}
+                <span>${m.time}</span>
+              </div>
+            </div>`;
+        }
+        if (m.isGift) {
+          return `
+            <div class="msg-row other">
+              <div class="avatar" style="width:34px;height:34px;background:${c.color};font-size:13px;align-self:flex-start;">${c.name[0]}</div>
+              <div style="display:flex;align-items:flex-end;gap:5px;">
+                <div class="gift-card">
+                  <div class="gift-card-top"><span>🎁 선물하기</span><span>KAKAO</span></div>
+                  <div style="padding:12px;">
+                    <div style="font-size:13px;font-weight:700;color:#111;line-height:1.35;">${m.giftTitle}</div>
+                    <div style="margin-top:8px;background:#f2f2f7;text-align:center;padding:6px;border-radius:6px;font-size:12px;font-weight:600;color:#333;">선물함으로 가기</div>
+                  </div>
+                </div>
+                <div class="msg-meta"><span>${m.time}</span></div>
+              </div>
+            </div>`;
+        }
+        return `
+          <div class="msg-row other">
+            <div class="avatar" style="width:34px;height:34px;background:${c.color};color:${c.darkText ? '#111' : '#fff'};font-size:13px;align-self:flex-start;">${(m.sender || c.name)[0]}</div>
+            <div>
+              ${m.sender ? `<div style="font-size:11px;color:#333;margin-bottom:3px;">${m.sender}</div>` : ''}
+              <div style="display:flex;align-items:flex-end;gap:5px;">
+                <div class="msg-bubble kt-bubble-other" style="white-space:pre-line;">${txt}</div>
+                <div class="msg-meta"><span>${m.time}</span></div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendKakaoMsg(chatId) {
+      const inp = document.getElementById('kt-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const sendTime = state.isMidnight ? '오전 12:00' : '오후 11:59';
+      KAKAO_CHATS[chatId].messages.push({ from: 'me', text: txt, time: sendTime, unread: true });
+      KAKAO_CHATS[chatId].time = sendTime;
+      inp.value = '';
+      renderKakaoMessages(chatId);
+    }
+
+    /* =========================================
+       APP 2: LINE
+    ========================================= */
+    function renderLine() {
+      const layer = document.getElementById('app-layer');
+      const lnUnread = getLineUnreadTotal();
+      const listHtml = Object.entries(LINE_CHATS).map(([id, c]) => {
+        const last = c.messages[c.messages.length - 1];
+        return `
+          <div class="kt-row" onclick="openLineChat('${id}')">
+            <div class="avatar round" style="width:50px;height:50px;background:${c.color};font-size:18px;">${t(c.nameJp, c.nameKr)[0]}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:15px;font-weight:600;">${t(c.nameJp, c.nameKr)}</div>
+              <div style="font-size:13px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${t(last.textJp, last.textKr)}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+              <span style="font-size:11px;color:#999;">${c.time}</span>
+              ${c.unread > 0 ? `<span style="background:#06C755;color:#fff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:10px;">${c.unread}</span>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+
+      layer.innerHTML = `
+        <div class="app-view">
+          <div class="app-header"><h1>${t('トーク', '대화')}</h1></div>
+          <div class="scroll-area">${listHtml}</div>
+          <div class="app-tabs">
+            <button class="tab-btn"><span>${t('ホーム', '홈')}</span></button>
+            <button class="tab-btn active">${lnUnread > 0 ? `<span class="tab-badge" style="background:#06C755;">${lnUnread}</span>` : ''}<span>${t('トーク', '대화')}</span></button>
+            <button class="tab-btn"><span>VOOM</span></button>
+            <button class="tab-btn"><span>${t('ニュース', '뉴스')}</span></button>
+            <button class="tab-btn"><span>${t('ウォレット', '월렛')}</span></button>
+          </div>
+        </div>`;
+    }
+
+    function openLineChat(chatId, skipAnim) {
+      const c = LINE_CHATS[chatId];
+      if (!c) return;
+      activeLineChatId = chatId;
+      c.unread = 0;
+      renderHomeIcons();
+      const view = document.querySelector('#app-layer .app-view');
+      const existing = view.querySelector('.sub-screen');
+      if (existing) existing.remove();
+
+      const sub = document.createElement('div');
+      sub.className = 'sub-screen line-chatroom';
+      if (skipAnim) sub.style.animation = 'none';
+      sub.innerHTML = `
+        <div class="app-header line-chat-header">
+          <button class="back-btn" onclick="activeLineChatId=null;this.closest('.sub-screen').remove();renderLine()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+            <span style="font-weight:700;font-size:16px;margin-left:4px;color:#fff;">${t(c.nameJp, c.nameKr)}</span>
+          </button>
+        </div>
+        <div class="chat-messages" id="line-msgs"></div>
+        <div class="chat-input-bar">
+          <input class="chat-input" id="line-input" placeholder="${t('メッセージを入力', '메시지 입력')}" />
+          <button class="chat-send-btn" style="background:#06C755;color:#fff;" onclick="sendLineMsg('${chatId}')">↑</button>
+        </div>`;
+      view.appendChild(sub);
+      renderLineMessages(chatId);
+    }
+
+    function renderLineMessages(chatId) {
+      const c = LINE_CHATS[chatId];
+      const box = document.getElementById('line-msgs');
+      if (!box) return;
+      box.innerHTML = c.messages.map(m => {
+        if (m.type === 'date') return `<div class="chat-date-pill">${t(m.textJp, m.textKr)}</div>`;
+        const txt = t(m.textJp, m.textKr);
+        if (m.from === 'me') {
+          return `
+            <div class="msg-row me">
+              <div class="msg-bubble line-bubble-me">${txt}</div>
+              <div class="msg-meta line-meta">${m.read ? `<span>${t('既読', '읽음')}</span>` : ''}<span>${m.time}</span></div>
+            </div>`;
+        }
+        const sender = m.senderJp ? t(m.senderJp, m.senderKr) : '';
+        return `
+          <div class="msg-row other">
+            <div class="avatar round" style="width:34px;height:34px;background:${c.color};font-size:13px;align-self:flex-start;">${(sender || t(c.nameJp, c.nameKr))[0]}</div>
+            <div>
+              ${sender ? `<div style="font-size:11px;color:#fff;margin-bottom:3px;">${sender}</div>` : ''}
+              <div style="display:flex;align-items:flex-end;gap:5px;">
+                <div class="msg-bubble line-bubble-other">${txt}</div>
+                <div class="msg-meta line-meta"><span>${m.time}</span></div>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function sendLineMsg(chatId) {
+      const inp = document.getElementById('line-input');
+      const txt = inp.value.trim();
+      if (!txt) return;
+      const tm = state.isMidnight ? '00:00' : '23:59';
+      LINE_CHATS[chatId].messages.push({ from: 'me', textJp: txt, textKr: txt, time: tm, read: false });
+      LINE_CHATS[chatId].time = tm;
+      inp.value = '';
+      renderLineMessages(chatId);
+    }
+
+    /* =========================================
+       APP 3: INSTAGRAM (Empty Blank Stories)
+    ========================================= */
+    const IG_STORIES = [
+      { user: 'r_k0628', timeJp: '2時間前', timeKr: '2시간 전', color: '#2b3d63', imgSrc: '' },
+      { user: 'yeoju_k', timeJp: '3時間前', timeKr: '3시간 전', color: '#9aa8b8', imgSrc: '' },
+      { user: 'minje_06', timeJp: '1時間前', timeKr: '1시간 전', color: '#5c7cfa', imgSrc: '' },
+      { user: 'yushi_t', timeJp: '5時間前', timeKr: '5시간 전', color: '#63a4ff', imgSrc: '' },
+      { user: 'junhee.h', timeJp: '6時間前', timeKr: '6시간 전', color: '#ff922b', imgSrc: '' }
+    ];
+
+    function renderInstagram() {
+      const layer = document.getElementById('app-layer');
+      let content = '';
+      if (state.igTab === 'home') {
+        const storiesHtml = IG_STORIES.map((s, i) => `
+          <div class="ig-story-item" onclick="openIgStory(${i})">
+            <div class="ig-ring"><div class="ig-ring-inner" style="background:${s.color};color:#fff;font-weight:700;font-size:17px;">${s.user[0].toUpperCase()}</div></div>
+            <span style="font-size:11px;color:#222;max-width:66px;overflow:hidden;text-overflow:ellipsis;">${s.user}</span>
+          </div>`).join('');
+
+        const posts = [
+          { id: 'yuushi', user: 'yushi_t', color: '#63a4ff', likes: 42, capJp: '今日のラーメン、大当たり🍜', capKr: '오늘 라멘 대박🍜', timeJp: '4時間前', timeKr: '4시간 전' },
+          { id: 'minje', user: 'minje_06', color: '#5c7cfa', likes: 58, capJp: '고3 실화냐', capKr: '고3 실화냐', timeJp: '8時間前', timeKr: '8시간 전' }
+        ];
+
+        content = `
+          <div class="app-header">
+            <span style="font-family:Georgia,serif;font-style:italic;font-size:22px;font-weight:700;">Instagram</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          </div>
+          <div class="scroll-area">
+            <div class="ig-stories">${storiesHtml}</div>
+            ${posts.map(p => {
+              const liked = state.igLikes[p.id];
+              return `
+                <div class="ig-post">
+                  <div class="ig-post-head">
+                    <div style="display:flex;align-items:center;gap:9px;">
+                      <div class="avatar round" style="width:32px;height:32px;background:${p.color};font-size:13px;">${p.user[0].toUpperCase()}</div>
+                      <span style="font-size:13.5px;font-weight:600;">${p.user}</span>
+                    </div>
+                    <span style="color:#666;">•••</span>
+                  </div>
+                  <div class="ig-post-media"></div>
+                  <div style="padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:center;">
+                    <div style="display:flex;gap:14px;">
+                      <button onclick="state.igLikes['${p.id}']=!state.igLikes['${p.id}'];renderInstagram()" style="background:none;border:none;cursor:pointer;">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="${liked ? '#ff3040' : 'none'}" stroke="${liked ? '#ff3040' : '#111'}" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                      </button>
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.9"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
+                    </div>
+                    <button onclick="state.igSaves['${p.id}']=!state.igSaves['${p.id}'];renderInstagram()" style="background:none;border:none;cursor:pointer;">
+                      <svg width="22" height="22" viewBox="0 0 24 24" fill="${state.igSaves[p.id] ? '#111' : 'none'}" stroke="#111" stroke-width="1.9"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                    </button>
+                  </div>
+                  <div style="padding:0 14px;font-size:13px;">
+                    <div style="font-weight:700;margin-bottom:3px;">${t('いいね！', '좋아요 ')}${p.likes + (liked ? 1 : 0)}${t('件', '개')}</div>
+                    <div><span style="font-weight:700;margin-right:6px;">${p.user}</span>${t(p.capJp, p.capKr)}</div>
+                    <div style="font-size:11px;color:#8e8e93;margin-top:4px;">${t(p.timeJp, p.timeKr)}</div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      } else {
+        content = `
+          <div class="app-header"><h1>r_k0628</h1><span style="font-size:18px;">☰</span></div>
+          <div class="scroll-area">
+            <div style="padding:16px;display:flex;align-items:center;gap:24px;">
+              <div class="avatar round" style="width:78px;height:78px;background:linear-gradient(135deg,#2b3d63,#566c96);font-size:26px;">R</div>
+              <div style="display:flex;gap:22px;text-align:center;">
+                <div><div style="font-weight:700;font-size:16px;">6</div><div style="font-size:12px;">${t('投稿', '게시물')}</div></div>
+                <div><div style="font-weight:700;font-size:16px;">184</div><div style="font-size:12px;">${t('フォロワー', '팔로워')}</div></div>
+                <div><div style="font-weight:700;font-size:16px;">162</div><div style="font-size:12px;">${t('フォロー中', '팔로잉')}</div></div>
+              </div>
+            </div>
+            <div style="padding:0 16px 16px;font-size:13.5px;">
+              <div style="font-weight:700;">${t('前田 陸 / Riku', '마에다 리쿠 / Riku')}</div>
+              <div style="color:#444;margin-top:2px;">0628 / 🇯🇵🇰🇷</div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;">
+              ${Array(6).fill(0).map(() => `<div style="aspect-ratio:1/1;background:#141416;"></div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      layer.innerHTML = `
+        <div class="app-view">
+          ${content}
+          <div class="app-tabs">
+            <button class="tab-btn ${state.igTab==='home'?'active':''}" onclick="state.igTab='home';renderInstagram()"><span>${t('ホーム', '홈')}</span></button>
+            <button class="tab-btn"><span>${t('検索', '검색')}</span></button>
+            <button class="tab-btn"><span>${t('リール', '릴스')}</span></button>
+            <button class="tab-btn ${state.igTab==='profile'?'active':''}" onclick="state.igTab='profile';renderInstagram()"><span>${t('プロフィール', '프로필')}</span></button>
+          </div>
+        </div>`;
+    }
+
+    function openIgStory(idx) {
+      const s = IG_STORIES[idx];
+      const view = document.querySelector('#app-layer .app-view');
+      const ov = document.createElement('div');
+      ov.className = 'ig-story-viewer';
+      setSystemChrome(false);
+      ov.innerHTML = `
+        <div style="display:flex;gap:4px;padding:0 10px 10px;">
+          ${IG_STORIES.map((_, i) => `<div style="flex:1;height:2.5px;border-radius:2px;background:${i <= idx ? '#fff' : 'rgba(255,255,255,0.35)'};"></div>`).join('')}
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 14px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="avatar round" style="width:32px;height:32px;background:${s.color};font-size:13px;">${s.user[0].toUpperCase()}</div>
+            <span style="font-size:13.5px;font-weight:600;">${s.user}</span>
+            <span style="font-size:12px;opacity:0.75;">${t(s.timeJp, s.timeKr)}</span>
+          </div>
+          <button onclick="this.closest('.ig-story-viewer').remove();setSystemChrome(true)" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
+        </div>
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;" onclick="this.closest('.ig-story-viewer').remove();${idx + 1 < IG_STORIES.length ? `openIgStory(${idx + 1})` : 'setSystemChrome(true)'}">
+          ${s.imgSrc ? `<img src="${s.imgSrc}" style="width:100%;height:100%;object-fit:cover;" alt="" />` : ''}
+        </div>
+        <div style="padding:10px 14px;display:flex;align-items:center;gap:12px;">
+          <div style="flex:1;border:1px solid rgba(255,255,255,0.35);border-radius:99px;padding:9px 14px;font-size:13px;color:rgba(255,255,255,0.75);">${t('メッセージを送信', '메시지 보내기')}</div>
+        </div>`;
+      view.appendChild(ov);
+    }
+
+    /* =========================================
+       APP 4: APPLE MUSIC (Background Playback)
+    ========================================= */
+    function renderMusic() {
+      const layer = document.getElementById('app-layer');
+      const cur = PLAYLIST[state.musicTrackIndex];
+      layer.innerHTML = `
+        <div class="app-view">
+          <div class="app-header" style="border-bottom:none;">
+            <span style="color:var(--am-red);font-size:15px;font-weight:500;">${t('ライブラリ', '보관함')}</span>
+            <span style="color:var(--am-red);font-weight:700;">•••</span>
+          </div>
+          <div class="scroll-area" style="padding-bottom:16px;">
+            <div style="display:flex;flex-direction:column;align-items:center;padding:8px 24px 18px;text-align:center;">
+              <div style="width:186px;height:186px;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,0.22);margin-bottom:14px;">${cur.art}</div>
+              <div style="font-size:21px;font-weight:700;">0627</div>
+              <div style="font-size:14px;color:var(--am-red);margin-top:2px;">${t('りく · 4曲、14分', '리쿠 · 4곡, 14분')}</div>
+              <div style="display:flex;gap:12px;width:100%;margin-top:14px;">
+                <button onclick="selectTrack(0,true)" style="flex:1;padding:10px;border-radius:10px;border:none;background:#f2f2f7;color:var(--am-red);font-weight:600;font-size:14px;cursor:pointer;">▶ ${t('再生', '재생')}</button>
+                <button onclick="selectTrack(Math.floor(Math.random()*4),true)" style="flex:1;padding:10px;border-radius:10px;border:none;background:#f2f2f7;color:var(--am-red);font-weight:600;font-size:14px;cursor:pointer;">🔀 ${t('シャッフル', '임의 재생')}</button>
+              </div>
+            </div>
+            <div>
+              ${PLAYLIST.map((tr, i) => `
+                <div class="am-track" onclick="selectTrack(${i}, true)">
+                  <div style="width:46px;height:46px;border-radius:6px;overflow:hidden;flex-shrink:0;">${tr.art}</div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:15px;font-weight:500;color:${i===state.musicTrackIndex ? 'var(--am-red)' : '#111'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tr.title}</div>
+                    <div style="font-size:12.5px;color:#8e8e93;">${tr.artist}</div>
+                  </div>
+                  <span style="font-size:12px;color:#8e8e93;">${tr.duration}</span>
+                </div>`).join('')}
+            </div>
+          </div>
+          <div class="am-mini" onclick="openNowPlaying()">
+            <div style="width:40px;height:40px;border-radius:7px;overflow:hidden;flex-shrink:0;">${cur.art}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${cur.title}</div>
+              <div style="font-size:11.5px;color:#8e8e93;">${cur.artist}</div>
+            </div>
+            <button onclick="event.stopPropagation();toggleMusicPlay()" style="background:none;border:none;font-size:20px;cursor:pointer;padding:4px 8px;">${state.musicPlaying ? '❚❚' : '▶'}</button>
+          </div>
+          <div class="app-tabs">
+            <button class="tab-btn"><span>${t('聴く', '홈')}</span></button>
+            <button class="tab-btn"><span>${t('見つける', '둘러보기')}</span></button>
+            <button class="tab-btn"><span>${t('ラジオ', '라디오')}</span></button>
+            <button class="tab-btn active" style="color:var(--am-red);"><span>${t('ライブラリ', '보관함')}</span></button>
+            <button class="tab-btn"><span>${t('検索', '검색')}</span></button>
+          </div>
+        </div>`;
+    }
+
+    function syncAudioElement() {
+      const tr = PLAYLIST[state.musicTrackIndex];
+      if (tr.audioSrc) {
+        if (!globalAudio.src.endsWith(tr.audioSrc)) globalAudio.src = tr.audioSrc;
+        globalAudio.currentTime = state.musicProgress;
+        if (state.musicPlaying) globalAudio.play().catch(() => {});
+        else globalAudio.pause();
+      } else globalAudio.pause();
+    }
+
+    function selectTrack(idx, openSheet) {
+      state.musicTrackIndex = idx;
+      state.musicProgress = 0;
+      state.musicPlaying = true;
+      syncAudioElement();
+      startMusicTimer();
+      updateMusicWidget();
+      updateDynamicIsland();
+      if (activeApp === 'music') { renderMusic(); if (openSheet) openNowPlaying(); }
+    }
+
+    function nextTrack() { selectTrack((state.musicTrackIndex + 1) % PLAYLIST.length, !!document.querySelector('.am-now-playing')); }
+    function prevTrack() { selectTrack((state.musicTrackIndex + PLAYLIST.length - 1) % PLAYLIST.length, !!document.querySelector('.am-now-playing')); }
+
+    function toggleMusicPlay() {
+      state.musicPlaying = !state.musicPlaying;
+      syncAudioElement();
+      if (state.musicPlaying) startMusicTimer();
+      else clearInterval(state.musicTimer);
+      updateDynamicIsland();
+      if (document.querySelector('.am-now-playing')) openNowPlaying();
+      else if (activeApp === 'music') renderMusic();
+    }
+
+    function startMusicTimer() {
+      clearInterval(state.musicTimer);
+      state.musicTimer = setInterval(() => {
+        if (!state.musicPlaying) return;
+        const cur = PLAYLIST[state.musicTrackIndex];
+        if (cur.audioSrc && !globalAudio.paused) state.musicProgress = Math.floor(globalAudio.currentTime);
+        else {
+          state.musicProgress++;
+          if (state.musicProgress >= cur.seconds) { nextTrack(); return; }
+        }
+        const bar = document.getElementById('np-range');
+        const curEl = document.getElementById('np-cur');
+        if (bar && curEl) { bar.value = state.musicProgress; curEl.textContent = fmtSec(state.musicProgress); }
+        const diFill = document.getElementById('di-prog-fill');
+        const diCur = document.getElementById('di-cur');
+        if (diFill && diCur) {
+          diFill.style.width = `${Math.min(100, (state.musicProgress / cur.seconds) * 100)}%`;
+          diCur.textContent = fmtSec(state.musicProgress);
+        }
+      }, 1000);
+    }
+
+    function fmtSec(s) {
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    }
+
+    function openNowPlaying() {
+      const tr = PLAYLIST[state.musicTrackIndex];
+      const view = document.querySelector('#app-layer .app-view');
+      const old = view.querySelector('.am-now-playing');
+      if (old) old.remove();
+      setSystemChrome(false);
+      const np = document.createElement('div');
+      np.className = 'am-now-playing';
+      np.style.background = tr.bg;
+      np.innerHTML = `
+        <div style="display:flex;justify-content:center;">
+          <div onclick="this.closest('.am-now-playing').remove();setSystemChrome(true);renderMusic()" style="width:38px;height:5px;border-radius:99px;background:rgba(255,255,255,0.45);cursor:pointer;"></div>
+        </div>
+        <div style="width:100%;max-width:290px;aspect-ratio:1/1;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:0 20px 44px rgba(0,0,0,0.42);transform:scale(${state.musicPlaying ? 1 : 0.9});transition:transform 0.25s ease;">${tr.art}</div>
+        <div>
+          <div style="font-size:21px;font-weight:700;">${tr.title}</div>
+          <div style="font-size:16px;opacity:0.8;margin-top:2px;">${tr.artist}</div>
+          <input id="np-range" type="range" min="0" max="${tr.seconds}" value="${state.musicProgress}" oninput="state.musicProgress=Number(this.value);if(PLAYLIST[state.musicTrackIndex].audioSrc)globalAudio.currentTime=state.musicProgress;document.getElementById('np-cur').textContent=fmtSec(state.musicProgress)" style="width:100%;margin-top:18px;accent-color:#fff;" />
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.75;margin-top:4px;">
+            <span id="np-cur">${fmtSec(state.musicProgress)}</span><span>${tr.duration}</span>
+          </div>
+          <div style="display:flex;justify-content:space-around;align-items:center;margin-top:22px;">
+            <button onclick="prevTrack()" style="background:none;border:none;color:#fff;font-size:26px;cursor:pointer;">⏮</button>
+            <button onclick="toggleMusicPlay()" style="background:none;border:none;color:#fff;font-size:38px;cursor:pointer;">${state.musicPlaying ? '❚❚' : '▶'}</button>
+            <button onclick="nextTrack()" style="background:none;border:none;color:#fff;font-size:26px;cursor:pointer;">⏭</button>
+          </div>
+        </div>`;
+      view.appendChild(np);
+    }
+
+    /* =========================================
+       APP 5: YOUTUBE (Pure Black Thumbnails)
+    ========================================= */
+    function renderYouTube() {
+      const layer = document.getElementById('app-layer');
+      const cats = [
+        { id: 'all', jp: 'すべて', kr: '전체' },
+        { id: 'fashion', jp: 'ファッション', kr: '패션' },
+        { id: 'love', jp: '恋愛', kr: '연애' },
+        { id: 'movie', jp: '映画', kr: '영화' },
+        { id: 'anime', jp: 'アニメ', kr: '애니' }
+      ];
+      const list = state.ytCategory === 'all' ? YT_VIDEOS : YT_VIDEOS.filter(v => v.cat === state.ytCategory);
+
+      layer.innerHTML = `
+        <div class="app-view">
+          <div class="app-header">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="background:#FF0000;color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700;">▶</span>
+              <span style="font-size:18px;font-weight:800;letter-spacing:-0.6px;">YouTube</span>
+            </div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </div>
+          <div class="scroll-area">
+            <div class="yt-chips">
+              ${cats.map(c => `<button class="yt-chip ${state.ytCategory===c.id?'active':''}" onclick="state.ytCategory='${c.id}';renderYouTube()">${t(c.jp, c.kr)}</button>`).join('')}
+            </div>
+            ${list.map(v => {
+              const realIdx = YT_VIDEOS.indexOf(v);
+              return `
+                <div class="yt-card" onclick="openYtPlayer(${realIdx})">
+                  <div class="yt-thumb"><span class="yt-duration">${v.dur}</span></div>
+                  <div style="display:flex;gap:10px;padding:10px 12px;">
+                    <div class="avatar round" style="width:36px;height:36px;background:#222;font-size:13px;">${t(v.chJp, v.chKr)[0]}</div>
+                    <div>
+                      <div style="font-size:14px;font-weight:600;line-height:1.35;">${t(v.titleJp, v.titleKr)}</div>
+                      <div style="font-size:12px;color:#606060;margin-top:3px;">${t(v.chJp, v.chKr)} · ${t(v.viewsJp, v.viewsKr)}</div>
+                    </div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+          <div class="app-tabs">
+            <button class="tab-btn active"><span>${t('ホーム', '홈')}</span></button>
+            <button class="tab-btn"><span>${t('ショート', 'Shorts')}</span></button>
+            <button class="tab-btn"><span>＋</span></button>
+            <button class="tab-btn"><span>${t('登録チャンネル', '구독')}</span></button>
+            <button class="tab-btn"><span>${t('マイページ', '내 페이지')}</span></button>
+          </div>
+        </div>`;
+    }
+
+    function openYtPlayer(idx) {
+      activeYtIndex = idx;
+      const v = YT_VIDEOS[idx];
+      const view = document.querySelector('#app-layer .app-view');
+      const sub = document.createElement('div');
+      sub.className = 'sub-screen';
+      const recs = YT_VIDEOS.filter((_, i) => i !== idx).slice(0, 3);
+      sub.innerHTML = `
+        <div style="width:100%;aspect-ratio:16/9;background:#000000;color:#fff;position:relative;display:flex;align-items:center;justify-content:center;">
+          <button onclick="activeYtIndex=null;this.closest('.sub-screen').remove()" style="position:absolute;top:10px;left:12px;background:rgba(255,255,255,0.16);border:none;color:#fff;border-radius:99px;padding:4px 10px;cursor:pointer;">⌄</button>
+          <div style="font-size:34px;opacity:0.9;">▶</div>
+          <span class="yt-duration">${v.dur}</span>
+        </div>
+        <div class="scroll-area" style="padding:14px;">
+          <div style="font-size:16px;font-weight:700;line-height:1.35;">${t(v.titleJp, v.titleKr)}</div>
+          <div style="font-size:12px;color:#606060;margin-top:6px;">${t(v.viewsJp, v.viewsKr)}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-bottom:14px;border-bottom:0.5px solid #eee;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="avatar round" style="width:36px;height:36px;background:#222;">${t(v.chJp, v.chKr)[0]}</div>
+              <span style="font-weight:600;font-size:14px;">${t(v.chJp, v.chKr)}</span>
+            </div>
+            <span style="background:#0f0f0f;color:#fff;font-size:12px;font-weight:600;padding:7px 14px;border-radius:99px;">${t('チャンネル登録', '구독')}</span>
+          </div>
+          <div style="margin-top:12px;background:#f2f2f2;border-radius:12px;padding:12px;font-size:13px;">
+            <div style="font-weight:700;margin-bottom:4px;">${t('コメント', '댓글')} 124</div>
+            <div style="color:#333;">${t(v.commentJp, v.commentKr)}</div>
+          </div>
+          <div style="margin-top:16px;">
+            ${recs.map(r => {
+              const rIdx = YT_VIDEOS.indexOf(r);
+              return `
+                <div onclick="this.closest('.sub-screen').remove();openYtPlayer(${rIdx})" style="display:flex;gap:10px;margin-bottom:12px;cursor:pointer;">
+                  <div style="width:132px;aspect-ratio:16/9;background:#000;border-radius:8px;position:relative;flex-shrink:0;"><span class="yt-duration">${r.dur}</span></div>
+                  <div style="flex:1;min-width:0;">
+                    <div style="font-size:13px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${t(r.titleJp, r.titleKr)}</div>
+                    <div style="font-size:11px;color:#606060;margin-top:4px;">${t(r.chJp, r.chKr)}</div>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+        </div>`;
+      view.appendChild(sub);
+    }
+
+    /* =========================================
+       APP 6: YAHOO!知恵袋
+    ========================================= */
+    function renderChie() {
+      const layer = document.getElementById('app-layer');
+      const body = `
+        ${state.chieTab === 'my' ? `
+          <div style="background:#fff;padding:14px 16px;border-bottom:0.5px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:15px;font-weight:700;">r_k0628 ${t('さん', '님')}</div>
+              <div style="font-size:12px;color:#6b7280;margin-top:2px;">${t('あなたの質問', '나의 질문')} (${CHIE_QUESTIONS.length}${t('件', '건')})</div>
+            </div>
+            <span style="font-size:11px;color:#1C75BC;background:#eff6ff;padding:4px 9px;border-radius:99px;font-weight:600;">${t('ログイン中', '로그인됨')}</span>
+          </div>` : ''}
+        ${CHIE_QUESTIONS.map(q => `
+          <div class="chie-card" onclick="openChieDetail('${q.id}')">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <span class="chie-badge ${q.status}">${t(q.statusJp, q.statusKr)}</span>
+              <span style="font-size:11px;color:#9ca3af;">${q.date}</span>
+            </div>
+            <div style="font-size:14.5px;font-weight:700;color:#111827;line-height:1.4;">${t(q.titleJp, q.titleKr)}</div>
+            <div style="font-size:12.5px;color:#4b5563;margin-top:5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">${t(q.bodyJp, q.bodyKr)}</div>
+            <div style="display:flex;gap:12px;margin-top:10px;font-size:11.5px;color:#6b7280;">
+              <span>${t('回答', '답변')} ${q.answers.length}</span>
+              <span>${t('閲覧', '조회')} ${q.views}</span>
+              <span>${t(q.catJp, q.catKr)}</span>
+            </div>
+          </div>`).join('')}`;
+
+      layer.innerHTML = `
+        <div class="app-view chie-view">
+          <div class="chie-header">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="display:flex;align-items:baseline;gap:5px;">
+                <span style="color:var(--yahoo-red);font-weight:900;font-size:17px;">Yahoo!</span>
+                <span style="color:var(--yahoo-navy);font-weight:800;font-size:16px;">${t('知恵袋', '지식인')}</span>
+              </div>
+              <span style="font-size:11.5px;color:#6b7280;">r_k0628</span>
+            </div>
+            <div class="chie-search">🔍 ${t('キーワードやIDで検索', '키워드나 ID로 검색')}</div>
+          </div>
+          <div class="scroll-area">${body}</div>
+          <div class="app-tabs">
+            <button class="tab-btn ${state.chieTab==='home'?'active':''}" onclick="state.chieTab='home';renderChie()"><span>${t('ホーム', '홈')}</span></button>
+            <button class="tab-btn" onclick="state.chieTab='home';renderChie()"><span>${t('カテゴリ', '카테고리')}</span></button>
+            <button class="tab-btn ${state.chieTab==='my'?'active':''}" onclick="state.chieTab='my';renderChie()" style="${state.chieTab==='my'?'color:var(--yahoo-navy);':''}"><span>${t('My知恵袋', 'My 지식인')}</span></button>
+          </div>
+        </div>`;
+    }
+
+    function openChieDetail(qid) {
+      activeChieId = qid;
+      const q = CHIE_QUESTIONS.find(x => x.id === qid);
+      const emp = state.chieEmpathy[qid] || 0;
+      const view = document.querySelector('#app-layer .app-view');
+      const sub = document.createElement('div');
+      sub.className = 'sub-screen chie-view';
+      sub.innerHTML = `
+        <div class="app-header">
+          <button class="back-btn" onclick="activeChieId=null;this.closest('.sub-screen').remove()">← <span style="font-size:14px;font-weight:600;margin-left:4px;">${t('質問詳細', '질문 상세')}</span></button>
+        </div>
+        <div class="scroll-area" style="padding:12px;">
+          <div style="background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="chie-badge ${q.status}">${t(q.statusJp, q.statusKr)}</span>
+              <span style="font-size:11px;color:#9ca3af;">${q.date}</span>
+            </div>
+            <div style="font-size:12px;color:#1C75BC;margin-bottom:6px;">r_k0628 ${t('さん', '님')} · ${t(q.catJp, q.catKr)}</div>
+            <div style="font-size:16px;font-weight:700;line-height:1.4;margin-bottom:10px;">${t(q.titleJp, q.titleKr)}</div>
+            <div style="font-size:14px;line-height:1.65;color:#1f2937;">${t(q.bodyJp, q.bodyKr)}</div>
+            <div style="margin-top:14px;display:flex;align-items:center;justify-content:space-between;">
+              <button onclick="state.chieEmpathy['${qid}']=(state.chieEmpathy['${qid}']?0:1);this.closest('.sub-screen').remove();openChieDetail('${qid}')" style="border:1px solid ${emp ? '#ff4d4f' : '#d1d5db'};background:${emp ? '#fff1f2' : '#fff'};color:${emp ? '#e11d48' : '#374151'};padding:6px 12px;border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;">${t('共感した', '공감해요')} ${emp + 4}</button>
+              <span style="font-size:11.5px;color:#6b7280;">${t('閲覧数', '조회수')} ${q.views}</span>
+            </div>
+          </div>
+          <div style="font-size:13px;font-weight:700;color:#4b5563;margin:10px 4px 8px;">${t('回答', '답변')} (${q.answers.length}${t('件', '건')})</div>
+          ${q.answers.map(a => `
+            <div style="background:#fff;border-radius:12px;padding:15px;margin-bottom:10px;border:${a.best ? '1.5px solid #fcd34d' : '0.5px solid #e5e7eb'};">
+              ${a.best ? `<div style="margin-bottom:8px;"><span class="chie-ba-badge">👑 ${t('ベストアンサー', '베스트 답변')}</span></div>` : ''}
+              <div style="font-size:12px;color:#6b7280;margin-bottom:6px;">${a.user} · ${a.date}</div>
+              <div style="font-size:14px;line-height:1.6;color:#1f2937;">${t(a.textJp, a.textKr)}</div>
+              ${a.best && q.commentJp ? `
+                <div style="margin-top:12px;background:#f8fafc;border-left:3px solid #1C75BC;padding:10px 12px;border-radius:6px;">
+                  <div style="font-size:11.5px;font-weight:700;color:#1C75BC;margin-bottom:3px;">${t('質問者からのお礼コメント', '질문자 감사 댓글')}</div>
+                  <div style="font-size:13px;color:#374151;line-height:1.5;">${t(q.commentJp, q.commentKr)}</div>
+                </div>` : ''}
+            </div>`).join('')}
+        </div>`;
+      view.appendChild(sub);
+    }
+
+    /* =========================================
+       APP 7: CALENDAR
+    ========================================= */
+    function renderCalendar() {
+      const layer = document.getElementById('app-layer');
+      const m = state.calMonth;
+      const year = 2024;
+      const firstDow = new Date(year, m - 1, 1).getDay();
+      const daysInMonth = new Date(year, m, 0).getDate();
+      const todayDay = state.isMidnight ? 28 : 27;
+
+      let cells = '';
+      for (let i = 0; i < firstDow; i++) cells += `<div class="cal-cell"></div>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = (m === 6 && d === todayDay);
+        const isSel = (d === state.calSelectedDay);
+        const hasEv = !!CAL_EVENTS[`${m}-${d}`];
+        cells += `
+          <div class="cal-cell" onclick="state.calSelectedDay=${d};renderCalendar()">
+            <div class="cal-num ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}">${d}</div>
+            ${hasEv ? `<div class="cal-dot"></div>` : ''}
+          </div>`;
+      }
+
+      const evs = CAL_EVENTS[`${m}-${state.calSelectedDay}`] || [];
+      const dows = currentLang === 'kr' ? ['일','월','화','수','목','금','토'] : ['日','月','火','水','木','金','土'];
+
+      layer.innerHTML = `
+        <div class="app-view">
+          <div class="app-header">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button onclick="if(state.calMonth>5){state.calMonth--;state.calSelectedDay=1;renderCalendar()}" style="background:none;border:none;color:#FF3B30;font-size:18px;cursor:pointer;">‹</button>
+              <h1 style="font-size:18px;">${year}${t('年', '년')} ${m}${t('月', '월')}</h1>
+              <button onclick="if(state.calMonth<7){state.calMonth++;state.calSelectedDay=1;renderCalendar()}" style="background:none;border:none;color:#FF3B30;font-size:18px;cursor:pointer;">›</button>
+            </div>
+            <button onclick="state.calMonth=6;state.calSelectedDay=${todayDay};renderCalendar()" style="background:none;border:none;color:#FF3B30;font-size:14px;font-weight:600;cursor:pointer;">${t('今日', '오늘')}</button>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:11px;color:#8e8e93;padding:8px 8px 4px;border-bottom:0.5px solid #e5e5ea;">
+            ${dows.map((d, i) => `<span style="${i===0?'color:#FF3B30;':i===6?'color:#007AFF;':''}">${d}</span>`).join('')}
+          </div>
+          <div class="cal-grid" style="padding-top:6px;border-bottom:0.5px solid #e5e5ea;">${cells}</div>
+          <div class="scroll-area" style="background:#f2f2f7;padding:14px 16px;">
+            <div style="font-size:13px;font-weight:600;color:#666;margin-bottom:10px;">${m}${t('月', '월')}${state.calSelectedDay}${t('日の予定', '일 일정')}</div>
+            ${evs.length > 0 ? evs.map(e => `
+              <div style="background:#fff;border-radius:12px;padding:12px 14px;border-left:4px solid ${e.color};margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:15px;font-weight:600;">${t(e.titleJp, e.titleKr)}</span>
+                <span style="font-size:12px;color:#8e8e93;">${t(e.timeJp, e.timeKr)}</span>
+              </div>`).join('') : `<div style="text-align:center;color:#8e8e93;font-size:14px;padding:28px 0;">${t('予定なし', '일정 없음')}</div>`}
+          </div>
+        </div>`;
+    }
+
+    /* =========================================
+       APP 8: NOTES (RESTORED 누나 Drafts!)
+    ========================================= */
+    function renderNotes() {
+      const layer = document.getElementById('app-layer');
+      layer.innerHTML = `
+        <div class="app-view" style="background:#f2f2f7;">
+          <div class="app-header" style="background:#f2f2f7;border-bottom:none;">
+            <h1>${t('メモ', '메모')}</h1>
+            <span style="color:#E0A800;font-size:14px;font-weight:600;">${NOTES_DATA.length}${t('件', '개')}</span>
+          </div>
+          <div class="scroll-area" style="padding:8px 16px;">
+            <div style="background:#fff;border-radius:14px;overflow:hidden;">
+              ${NOTES_DATA.map((n, i) => `
+                <div onclick="openNoteDetail('${n.id}')" style="padding:13px 16px;${i < NOTES_DATA.length - 1 ? 'border-bottom:0.5px solid #e5e5ea;' : ''}cursor:pointer;">
+                  <div style="font-size:15.5px;font-weight:700;color:#111;">${t(n.titleJp, n.titleKr)}</div>
+                  <div style="font-size:12.5px;color:#8e8e93;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    <span style="margin-right:8px;">${n.date.split(' ')[0]}</span>${t(n.previewJp, n.previewKr)}
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function openNoteDetail(nid) {
+      activeNoteId = nid;
+      const n = NOTES_DATA.find(x => x.id === nid);
+      const view = document.querySelector('#app-layer .app-view');
+      const sub = document.createElement('div');
+      sub.className = 'sub-screen';
+      sub.innerHTML = `
+        <div class="app-header" style="border-bottom:none;">
+          <button class="back-btn" style="color:#E0A800;font-weight:600;" onclick="activeNoteId=null;this.closest('.sub-screen').remove()">‹ ${t('メモ', '메모')}</button>
+          <span style="color:#E0A800;font-size:18px;">•••</span>
+        </div>
+        <div class="scroll-area" style="padding:8px 20px 28px;">
+          <div style="text-align:center;font-size:11.5px;color:#8e8e93;margin-bottom:14px;">${n.date}</div>
+          <div style="font-size:21px;font-weight:700;margin-bottom:14px;color:#111;">${t(n.titleJp, n.titleKr)}</div>
+          <div style="font-size:15px;line-height:1.75;color:#222;white-space:pre-line;">${t(n.bodyJp, n.bodyKr)}</div>
+        </div>`;
+      view.appendChild(sub);
+    }
+
+    /* =========================================
+       APP 9: SETTINGS
+    ========================================= */
+    function renderSettings() {
+      const layer = document.getElementById('app-layer');
+      layer.innerHTML = `
+        <div class="app-view" style="background:#f2f2f7;">
+          <div class="app-header" style="background:#f2f2f7;border-bottom:none;"><h1>${t('設定', '설정')}</h1></div>
+          <div class="scroll-area" style="padding:10px 16px;">
+            <div style="background:#fff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+              <div class="avatar round" style="width:52px;height:52px;background:#2b3d63;font-size:20px;">陸</div>
+              <div><div style="font-size:17px;font-weight:600;">${t('りくのiPhone', '리쿠의 iPhone')}</div><div style="font-size:12px;color:#666;">Apple ID, iCloud+</div></div>
+            </div>
+            <div style="background:#fff;border-radius:12px;overflow:hidden;margin-bottom:18px;">
+              <div style="padding:12px 14px;border-bottom:0.5px solid #e5e5ea;display:flex;justify-content:space-between;font-size:14.5px;"><span>${t('一般', '일반')}</span><span style="color:#8e8e93;">iOS 17.5</span></div>
+              <div style="padding:12px 14px;display:flex;justify-content:space-between;font-size:14.5px;"><span>${t('言語と地域', '언어 및 지역')}</span><span style="color:#8e8e93;">${t('日本語', '한국어')}</span></div>
+            </div>
+            <button onclick="lockPhone()" style="width:100%;padding:12px;border:none;border-radius:12px;background:#fff;color:#FF3B30;font-size:15px;font-weight:600;cursor:pointer;">${t('ロック画面に戻る', '잠금 화면으로 돌아가기')}</button>
+          </div>
+        </div>`;
+    }
+
+    /* =========================================
+       BOOT
+    ========================================= */
+    window.onload = function () {
+      initPasscodeKeypad();
+      renderLockAndPasscodeTexts();
+      renderHomeIcons();
+    };
+  </script>
+</body>
+</html>
