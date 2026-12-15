@@ -452,6 +452,7 @@
       font-weight: 700; color: #fff; overflow: hidden;
     }
     .avatar.round { border-radius: 50%; }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     /* KAKAOTALK & LINE */
     .kt-row { display: flex; align-items: center; gap: 12px; padding: 10px 16px; cursor: pointer; }
@@ -505,28 +506,6 @@
     .gift-card-top {
       background: #FEE500; padding: 10px 12px; font-size: 12px; font-weight: 700; color: #3A1D1D;
       display: flex; align-items: center; justify-content: space-between;
-    }
-
-    /* INSTAGRAM */
-    .ig-stories { display: flex; gap: 14px; padding: 10px 14px 12px; overflow-x: auto; border-bottom: 0.5px solid #efefef; }
-    .ig-stories::-webkit-scrollbar { display: none; }
-    .ig-story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; flex-shrink: 0; }
-    .ig-ring {
-      width: 66px; height: 66px; border-radius: 50%; padding: 2.5px;
-      background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-      display: flex; align-items: center; justify-content: center;
-    }
-    .ig-ring-inner {
-      width: 100%; height: 100%; border-radius: 50%; border: 2.5px solid #fff;
-      overflow: hidden; display: flex; align-items: center; justify-content: center;
-    }
-    .ig-post { border-bottom: 0.5px solid #efefef; padding-bottom: 14px; }
-    .ig-post-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; }
-    .ig-post-media { width: 100%; aspect-ratio: 1 / 1; background: #141416; }
-    .ig-story-viewer {
-      position: absolute; inset: 0; z-index: 60; background: #111111; color: #fff;
-      display: flex; flex-direction: column; padding-top: calc(54px + var(--safe-top));
-      padding-bottom: calc(24px + var(--safe-bottom));
     }
 
     /* APPLE MUSIC */
@@ -708,6 +687,114 @@
 
   <script>
     /* =========================================
+       CUSTOM IMAGES (원하는 이미지 경로나 URL을 '' 안에 입력)
+       비워두면 기존 기본 색상/이니셜/기본 커버가 표시됩니다.
+    ========================================= */
+    const CUSTOM_IMAGES = {
+      // 애플뮤직 곡별 앨범 커버
+      music: {
+        0: '', // 1. vaultboy - I think i wanna text u
+        1: '', // 2. Justin Bieber - Love Yourself
+        2: '', // 3. Yellow Lights - 그땐 그게 사랑인 줄 몰랐어
+        3: ''  // 4. 프롬 - 어린밤에 우리
+      },
+      // 카카오톡 프로필 사진
+      kakao: {
+        me: '',           // 리쿠 (내 프로필)
+        ex: '',           // 누나
+        yeoju: '',        // 김여주
+        minjae: '',       // 민제
+        banjang: '',      // 반장 정민
+        youngwoong: '',   // 영웅
+        jihoon: '',       // 김지훈
+        subin: '',        // 박수빈 / 박조연
+        junhee: '',       // 김준수 / 박조연
+        dohyun: '',       // 강도현
+        class35: '',      // 3학년 5반 단톡방
+        pc4: '',          // 피방 단톡방
+        geonwoo: '',      // 건우
+        minseo: '',       // 민서
+        seojun: '',       // 서준
+        soyeon: '',       // 소연
+        seungwoo: '',     // 승우
+        yerin: '',        // 예린
+        yujin: '',        // 유진
+        jaehyun: '',      // 재현
+        taeyoon: '',      // 태윤
+        hayoon: '',       // 하윤
+        hyunwoo: '',      // 현우
+        dongha: '',       // 동하
+        jiwon: '',        // 지원
+        chanwoo: '',      // 찬우
+        hyejin: '',       // 혜진
+        haeyoung: '',     // 해영 (단톡방)
+        seohee: '',       // 서희 (단톡방)
+        ch_kakaobank: '', // 카카오뱅크
+        ch_musinsa: '',   // 무신사
+        ch_cj: '',        // CJ대한통운
+        ch_olive: '',     // 올리브영
+        ch_megabox: ''    // 메가박스
+      },
+      // 라인 프로필 사진
+      line: {
+        yuushi: '',       // ユウシ (유우시)
+        mom: '',          // お母さん (엄마)
+        haruto: '',       // ハルト (하루토)
+        jimoto: '',       // 地元メンツ (고향 친구들 단톡방)
+        souta: ''         // ソウタ (소우타)
+      }
+    };
+
+    const KAKAO_SENDER_ID_MAP = {
+      '반장 정민': 'banjang',
+      '영웅': 'youngwoong',
+      '박수빈': 'subin',
+      '박조연': 'subin',
+      '강도현': 'dohyun',
+      '민제': 'minjae',
+      '김지훈': 'jihoon',
+      '김여주': 'yeoju',
+      '김준수': 'junhee',
+      '해영': 'haeyoung',
+      '서희': 'seohee'
+    };
+
+    const LINE_SENDER_ID_MAP = {
+      'ユウシ': 'yuushi',
+      'ソウタ': 'souta',
+      'ハルト': 'haruto',
+      'お母さん': 'mom'
+    };
+
+    function renderAvatarContent(imgUrl, fallbackChar) {
+      if (imgUrl && imgUrl.trim()) {
+        return `<img src="${imgUrl}" alt="" />`;
+      }
+      return fallbackChar;
+    }
+
+    function getKakaoAvatarContent(chatId, senderName, fallbackChar) {
+      const targetId = senderName ? (KAKAO_SENDER_ID_MAP[senderName] || '') : chatId;
+      const imgUrl = targetId ? CUSTOM_IMAGES.kakao[targetId] : '';
+      return renderAvatarContent(imgUrl, fallbackChar);
+    }
+
+    function getLineAvatarContent(chatId, senderJp, fallbackChar) {
+      const targetId = senderJp ? (LINE_SENDER_ID_MAP[senderJp] || '') : chatId;
+      const imgUrl = targetId ? CUSTOM_IMAGES.line[targetId] : '';
+      return renderAvatarContent(imgUrl, fallbackChar);
+    }
+
+    function getTrackArt(idx) {
+      const tr = PLAYLIST[idx];
+      const imgUrl = (CUSTOM_IMAGES.music[idx] || tr.coverImg || '').trim();
+      if (imgUrl) {
+        return `<img src="${imgUrl}" style="width:100%;height:100%;object-fit:cover;display:block;" alt="" />`;
+      }
+      return tr.art;
+    }
+
+    /* =========================================
        ZOOM & GESTURE PREVENTION
     ========================================= */
     document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
@@ -754,8 +841,7 @@
             renderLine();
             openLineChat(cid, true);
           } else renderLine();
-        } else if (activeApp === 'instagram') renderInstagram();
-        else if (activeApp === 'music') {
+        } else if (activeApp === 'music') {
           const npOpen = !!document.querySelector('.am-now-playing');
           renderMusic();
           if (npOpen) openNowPlaying();
@@ -803,9 +889,6 @@
       isMidnight: false,
       midnightTriggered: false,
       kakaoTab: 'chats',
-      igTab: 'home',
-      igLikes: { yuushi: true, minje: false, brand: false },
-      igSaves: { yuushi: false, minje: false, brand: true },
       musicTrackIndex: 0,
       musicPlaying: false,
       musicProgress: 42,
@@ -819,7 +902,7 @@
     };
 
     /* =========================================
-       PLAYLIST (Insert .mp3 paths in audioSrc later)
+       PLAYLIST (Insert .mp3 paths in audioSrc / album covers in coverImg or CUSTOM_IMAGES.music)
     ========================================= */
     const PLAYLIST = [
       {
@@ -828,6 +911,7 @@
         duration: '2:45',
         seconds: 165,
         audioSrc: '', // Drop .mp3 file path here later
+        coverImg: '', // Or set CUSTOM_IMAGES.music[0] above
         bg: 'linear-gradient(145deg, #2d3561 0%, #c05c7e 65%, #f3826f 100%)',
         art: `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#35427a"/><stop offset="100%" stop-color="#e37383"/></linearGradient></defs><rect width="100" height="100" fill="url(#g1)"/><circle cx="50" cy="46" r="24" fill="rgba(255,255,255,0.18)"/><rect x="34" y="38" width="32" height="20" rx="10" fill="#fff" opacity="0.9"/><circle cx="43" cy="48" r="2.5" fill="#35427a"/><circle cx="50" cy="48" r="2.5" fill="#35427a"/><circle cx="57" cy="48" r="2.5" fill="#35427a"/></svg>`
       },
@@ -837,6 +921,7 @@
         duration: '3:53',
         seconds: 233,
         audioSrc: '', // Drop .mp3 file path here later
+        coverImg: '', // Or set CUSTOM_IMAGES.music[1] above
         bg: 'linear-gradient(145deg, #232526 0%, #414345 100%)',
         art: `<svg viewBox="0 0 100 100" width="100%" height="100%"><rect width="100" height="100" fill="#1e1e20"/><circle cx="50" cy="50" r="34" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2"/><text x="50" y="55" text-anchor="middle" fill="#fff" font-size="14" font-weight="700" letter-spacing="2">PURPOSE</text></svg>`
       },
@@ -846,6 +931,7 @@
         duration: '3:42',
         seconds: 222,
         audioSrc: '', // Drop .mp3 file path here later
+        coverImg: '', // Or set CUSTOM_IMAGES.music[2] above
         bg: 'linear-gradient(145deg, #3c3b5e 0%, #7d6b91 55%, #e2b887 100%)',
         art: `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e3459"/><stop offset="100%" stop-color="#e5b887"/></linearGradient></defs><rect width="100" height="100" fill="url(#g3)"/><circle cx="68" cy="34" r="14" fill="#fff3c4" opacity="0.88"/><path d="M0 78 Q35 66 65 76 T100 72 L100 100 L0 100 Z" fill="#1f233a"/></svg>`
       },
@@ -855,6 +941,7 @@
         duration: '4:18',
         seconds: 258,
         audioSrc: '', // Drop .mp3 file path here later
+        coverImg: '', // Or set CUSTOM_IMAGES.music[3] above
         bg: 'linear-gradient(145deg, #141e30 0%, #243b55 60%, #4b6584 100%)',
         art: `<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#121c33"/><stop offset="100%" stop-color="#3a527a"/></linearGradient></defs><rect width="100" height="100" fill="url(#g4)"/><path d="M58 26 A18 18 0 1 0 74 52 A14 14 0 1 1 58 26 Z" fill="#f7e9b7"/><circle cx="28" cy="32" r="1.8" fill="#fff"/><circle cx="76" cy="70" r="1.5" fill="#fff"/></svg>`
       }
@@ -1346,7 +1433,7 @@
     let lineChatOrder = Object.keys(LINE_CHATS);
 
     /* =========================================
-       YOUTUBE DATA (13 Videos, Pure Black Thumbnails, NO Apple Music Songs)
+       YOUTUBE DATA (Pure Black Thumbnails, NO Apple Music Songs)
     ========================================= */
     const YT_VIDEOS = [
       { titleJp: '여자가 호감 있을 때 무의식적으로 하는 행동 5가지', titleKr: '여자가 호감 있을 때 무의식적으로 하는 행동 5가지', chJp: '연애심리연구소', chKr: '연애심리연구소', cat: 'love', viewsJp: '64万回視聴 · 2か月前', viewsKr: '조회수 64만회 · 2개월 전', dur: '10:24', commentJp: '이거 진짠가요?', commentKr: '이거 진짠가요?' },
@@ -1638,7 +1725,6 @@
       music: { labelJp: 'ミュージック', labelKr: '음악', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><defs><linearGradient id="amg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#FC5C7D"/><stop offset="100%" stop-color="#FA233B"/></linearGradient></defs><rect width="60" height="60" fill="url(#amg)"/><path d="M24 41V20l18-3.5V37" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="20.5" cy="41.5" r="4.5" fill="#fff"/><circle cx="38.5" cy="37.5" r="4.5" fill="#fff"/></svg>` },
       chie: { labelJp: '知恵袋', labelKr: '지식인', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><rect width="60" height="60" fill="#fff"/><rect x="0" y="0" width="60" height="14" fill="#FF0033"/><text x="30" y="10.5" text-anchor="middle" fill="#fff" font-size="8" font-weight="800">Yahoo!</text><circle cx="30" cy="36" r="14" fill="#1C75BC"/><text x="30" y="42" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">知</text></svg>` },
       calendar: { labelJp: 'カレンダー', labelKr: '캘린더', svg: getCalendarIconSvg },
-      instagram: { labelJp: 'Instagram', labelKr: 'Instagram', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><defs><radialGradient id="igg" cx="30%" cy="107%" r="150%"><stop offset="0%" stop-color="#fdf497"/><stop offset="45%" stop-color="#fd5949"/><stop offset="60%" stop-color="#d6249f"/><stop offset="90%" stop-color="#285AEB"/></radialGradient></defs><rect width="60" height="60" fill="url(#igg)"/><rect x="14" y="14" width="32" height="32" rx="9" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="30" cy="30" r="7.5" fill="none" stroke="#fff" stroke-width="3.4"/><circle cx="39.5" cy="20.5" r="2.2" fill="#fff"/></svg>` },
       youtube: { labelJp: 'YouTube', labelKr: 'YouTube', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><rect width="60" height="60" fill="#fff"/><rect x="10" y="17" width="40" height="26" rx="7" fill="#FF0000"/><polygon points="26,24 38,30 26,36" fill="#fff"/></svg>` },
       notes: { labelJp: 'メモ', labelKr: '메모', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><rect width="60" height="60" fill="#fff"/><rect width="60" height="17" fill="#FFD60A"/><line x1="0" y1="27" x2="60" y2="27" stroke="#e5e5ea" stroke-width="1.2"/><line x1="0" y1="37" x2="60" y2="37" stroke="#e5e5ea" stroke-width="1.2"/><line x1="0" y1="47" x2="60" y2="47" stroke="#e5e5ea" stroke-width="1.2"/></svg>` },
       settings: { labelJp: '設定', labelKr: '설정', svg: () => `<svg viewBox="0 0 60 60" width="60" height="60"><rect width="60" height="60" fill="#8E8E93"/><circle cx="30" cy="30" r="15" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="6 4"/><circle cx="30" cy="30" r="7" fill="none" stroke="#fff" stroke-width="3"/></svg>` }
@@ -1673,7 +1759,7 @@
     }
 
     function renderHomeIcons() {
-      const gridApps = ['calendar', 'notes', 'instagram', 'youtube', 'settings'];
+      const gridApps = ['calendar', 'notes', 'youtube', 'settings'];
       const dockApps = ['kakao', 'line', 'music', 'chie'];
       const ktUnread = getKakaoUnreadTotal();
       const lnUnread = getLineUnreadTotal();
@@ -1705,7 +1791,7 @@
 
     function updateMusicWidget() {
       const tr = PLAYLIST[state.musicTrackIndex];
-      document.getElementById('widget-music-art').innerHTML = tr.art;
+      document.getElementById('widget-music-art').innerHTML = getTrackArt(state.musicTrackIndex);
       document.getElementById('widget-music-title').textContent = tr.title;
       document.getElementById('widget-music-artist').textContent = tr.artist;
     }
@@ -2050,9 +2136,8 @@
       const di = document.getElementById('dynamic-island');
       const showMini = state.musicPlaying && activeApp !== 'music';
       if (showMini) {
-        const tr = PLAYLIST[state.musicTrackIndex];
         di.classList.add('music-active');
-        di.innerHTML = `<div class="di-mini-art">${tr.art}</div><div class="di-wave"><span></span><span></span><span></span><span></span></div>`;
+        di.innerHTML = `<div class="di-mini-art">${getTrackArt(state.musicTrackIndex)}</div><div class="di-wave"><span></span><span></span><span></span><span></span></div>`;
       } else {
         di.classList.remove('music-active');
         di.innerHTML = `<div class="di-camera"></div>`;
@@ -2074,7 +2159,7 @@
       const pct = Math.min(100, (state.musicProgress / tr.seconds) * 100);
       ov.innerHTML = `
         <div style="display:flex;align-items:center;gap:12px;">
-          <div onclick="state.diOverlayOpen=false;document.getElementById('di-overlay').classList.remove('open');openApp('music')" style="width:52px;height:52px;border-radius:12px;overflow:hidden;flex-shrink:0;cursor:pointer;">${tr.art}</div>
+          <div onclick="state.diOverlayOpen=false;document.getElementById('di-overlay').classList.remove('open');openApp('music')" style="width:52px;height:52px;border-radius:12px;overflow:hidden;flex-shrink:0;cursor:pointer;">${getTrackArt(state.musicTrackIndex)}</div>
           <div style="flex:1;min-width:0;" onclick="state.diOverlayOpen=false;document.getElementById('di-overlay').classList.remove('open');openApp('music')">
             <div style="font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tr.title}</div>
             <div style="font-size:12.5px;opacity:0.75;">${tr.artist}</div>
@@ -2114,7 +2199,6 @@
 
       if (appId === 'kakao') renderKakao();
       else if (appId === 'line') renderLine();
-      else if (appId === 'instagram') renderInstagram();
       else if (appId === 'music') renderMusic();
       else if (appId === 'youtube') renderYouTube();
       else if (appId === 'chie') renderChie();
@@ -2168,7 +2252,7 @@
           const lastText = last.isGift ? '선물과 메시지가 도착했습니다.' : (last.textJp ? t(last.textJp, last.textKr) : last.text);
           return `
             <div class="kt-row" onclick="openKakaoChat('${id}')">
-              <div class="avatar" style="width:48px;height:48px;background:${c.color};color:${c.darkText ? '#111' : '#fff'};font-size:17px;">${c.name[0]}</div>
+              <div class="avatar" style="width:48px;height:48px;background:${c.color};color:${c.darkText ? '#111' : '#fff'};font-size:17px;">${getKakaoAvatarContent(id, '', c.name[0])}</div>
               <div style="flex:1;min-width:0;">
                 <div style="display:flex;align-items:center;gap:4px;">
                   <span style="font-size:15px;font-weight:600;">${c.name}</span>
@@ -2184,24 +2268,25 @@
             </div>`;
         }).join('');
       } else {
+        const bdayId = state.isMidnight ? 'me' : 'ex';
         const bdayName = state.isMidnight ? '리쿠 🎂' : '누나 🎂';
         const bdayColor = state.isMidnight ? '#2b3d63' : '#c4a7b0';
         const favs = KAKAO_FRIENDS.filter(f => KAKAO_FAVORITES.includes(f.id));
         bodyHtml = `
           <div class="kt-row" style="padding:14px 16px;border-bottom:0.5px solid #eee;">
-            <div class="avatar" style="width:56px;height:56px;background:linear-gradient(135deg,#2b3d63,#566c96);font-size:19px;">리</div>
+            <div class="avatar" style="width:56px;height:56px;background:linear-gradient(135deg,#2b3d63,#566c96);font-size:19px;">${getKakaoAvatarContent('me', '', '리')}</div>
             <div><div style="font-size:16px;font-weight:700;">리쿠</div></div>
           </div>
           <div style="padding:10px 16px 4px;font-size:12px;color:#888;">${t('今日が誕生日の友だち', '오늘 생일인 친구')} 1</div>
           <div class="kt-row" onclick="${state.isMidnight ? '' : `openKakaoChat('ex')`}">
-            <div class="avatar" style="width:42px;height:42px;background:${bdayColor};">${bdayName[0]}</div>
+            <div class="avatar" style="width:42px;height:42px;background:${bdayColor};">${getKakaoAvatarContent(bdayId, '', bdayName[0])}</div>
             <div style="flex:1;font-size:15px;font-weight:600;">${bdayName}</div>
             <span style="border:1px solid #ff4d4f;color:#ff4d4f;font-size:11px;padding:3px 9px;border-radius:12px;">${t('ギフト', '선물하기')}</span>
           </div>
           <div style="padding:10px 16px 4px;font-size:12px;color:#888;border-top:0.5px solid #eee;">${t('お気に入り', '즐겨찾기')} ${favs.length}</div>
           ${favs.map(f => `
             <div class="kt-row" onclick="${KAKAO_CHATS[f.id] ? `openKakaoChat('${f.id}')` : ''}">
-              <div class="avatar" style="width:42px;height:42px;background:${f.color};">${f.name[0]}</div>
+              <div class="avatar" style="width:42px;height:42px;background:${f.color};">${getKakaoAvatarContent(f.id, '', f.name[0])}</div>
               <div style="flex:1;"><div style="font-size:15px;font-weight:500;">${f.name}</div><div style="font-size:12px;color:#888;">${f.status}</div></div>
             </div>`).join('')}
           <div style="padding:10px 16px 4px;font-size:12px;color:#888;border-top:0.5px solid #eee;">${t('チャンネル', '채널')} ${KAKAO_CHANNELS.length}</div>
@@ -2212,7 +2297,7 @@
           <div style="padding:10px 16px 4px;font-size:12px;color:#888;border-top:0.5px solid #eee;">${t('友だち', '친구')} ${KAKAO_FRIENDS.length}</div>
           ${KAKAO_FRIENDS.map(f => `
             <div class="kt-row" onclick="${KAKAO_CHATS[f.id] ? `openKakaoChat('${f.id}')` : ''}">
-              <div class="avatar" style="width:42px;height:42px;background:${f.color};">${f.name[0]}</div>
+              <div class="avatar" style="width:42px;height:42px;background:${f.color};">${getKakaoAvatarContent(f.id, '', f.name[0])}</div>
               <div style="flex:1;">
                 <div style="font-size:15px;font-weight:500;">${f.name}</div>
                 ${f.status ? `<div style="font-size:12px;color:#888;">${f.status}</div>` : ''}
@@ -2292,7 +2377,7 @@
         if (m.isGift) {
           return `
             <div class="msg-row other">
-              <div class="avatar" style="width:34px;height:34px;background:${c.color};font-size:13px;align-self:flex-start;">${c.name[0]}</div>
+              <div class="avatar" style="width:34px;height:34px;background:${c.color};font-size:13px;align-self:flex-start;">${getKakaoAvatarContent(chatId, m.sender || '', c.name[0])}</div>
               <div style="display:flex;align-items:flex-end;gap:5px;">
                 <div class="gift-card">
                   <div class="gift-card-top"><span>🎁 선물하기</span><span>KAKAO</span></div>
@@ -2307,7 +2392,7 @@
         }
         return `
           <div class="msg-row other">
-            <div class="avatar" style="width:34px;height:34px;background:${c.color};color:${c.darkText ? '#111' : '#fff'};font-size:13px;align-self:flex-start;">${(m.sender || c.name)[0]}</div>
+            <div class="avatar" style="width:34px;height:34px;background:${c.color};color:${c.darkText ? '#111' : '#fff'};font-size:13px;align-self:flex-start;">${getKakaoAvatarContent(chatId, m.sender || '', (m.sender || c.name)[0])}</div>
             <div>
               ${m.sender ? `<div style="font-size:11px;color:#333;margin-bottom:3px;">${m.sender}</div>` : ''}
               <div style="display:flex;align-items:flex-end;gap:5px;">
@@ -2342,7 +2427,7 @@
         const last = c.messages[c.messages.length - 1];
         return `
           <div class="kt-row" onclick="openLineChat('${id}')">
-            <div class="avatar round" style="width:50px;height:50px;background:${c.color};font-size:18px;">${t(c.nameJp, c.nameKr)[0]}</div>
+            <div class="avatar round" style="width:50px;height:50px;background:${c.color};font-size:18px;">${getLineAvatarContent(id, '', t(c.nameJp, c.nameKr)[0])}</div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:15px;font-weight:600;">${t(c.nameJp, c.nameKr)}</div>
               <div style="font-size:13px;color:#666;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;">${t(last.textJp, last.textKr)}</div>
@@ -2414,7 +2499,7 @@
         const sender = m.senderJp ? t(m.senderJp, m.senderKr) : '';
         return `
           <div class="msg-row other">
-            <div class="avatar round" style="width:34px;height:34px;background:${c.color};font-size:13px;align-self:flex-start;">${(sender || t(c.nameJp, c.nameKr))[0]}</div>
+            <div class="avatar round" style="width:34px;height:34px;background:${c.color};font-size:13px;align-self:flex-start;">${getLineAvatarContent(chatId, m.senderJp || '', (sender || t(c.nameJp, c.nameKr))[0])}</div>
             <div>
               ${sender ? `<div style="font-size:11px;color:#fff;margin-bottom:3px;">${sender}</div>` : ''}
               <div style="display:flex;align-items:flex-end;gap:5px;">
@@ -2439,131 +2524,7 @@
     }
 
     /* =========================================
-       APP 3: INSTAGRAM (Empty Blank Stories)
-    ========================================= */
-    const IG_STORIES = [
-      { user: 'r_k0628', timeJp: '2時間前', timeKr: '2시간 전', color: '#2b3d63', imgSrc: '' },
-      { user: 'minje_06', timeJp: '1時間前', timeKr: '1시간 전', color: '#5c7cfa', imgSrc: '' },
-      { user: 'yushi_t', timeJp: '5時間前', timeKr: '5시간 전', color: '#63a4ff', imgSrc: '' },
-      { user: 'junhee.h', timeJp: '6時間前', timeKr: '6시간 전', color: '#ff922b', imgSrc: '' }
-    ];
-
-    function renderInstagram() {
-      const layer = document.getElementById('app-layer');
-      let content = '';
-      if (state.igTab === 'home') {
-        const storiesHtml = IG_STORIES.map((s, i) => `
-          <div class="ig-story-item" onclick="openIgStory(${i})">
-            <div class="ig-ring"><div class="ig-ring-inner" style="background:${s.color};color:#fff;font-weight:700;font-size:17px;">${s.user[0].toUpperCase()}</div></div>
-            <span style="font-size:11px;color:#222;max-width:66px;overflow:hidden;text-overflow:ellipsis;">${s.user}</span>
-          </div>`).join('');
-
-        const posts = [
-          { id: 'yuushi', user: 'yushi_t', color: '#63a4ff', likes: 42, capJp: '今日のラーメン、大当たり🍜', capKr: '오늘 라멘 대박🍜', timeJp: '4時間前', timeKr: '4시간 전' },
-          { id: 'minje', user: 'minje_06', color: '#5c7cfa', likes: 58, capJp: '고3 실화냐', capKr: '고3 실화냐', timeJp: '8時間前', timeKr: '8시간 전' }
-        ];
-
-        content = `
-          <div class="app-header">
-            <span style="font-family:Georgia,serif;font-style:italic;font-size:22px;font-weight:700;">Instagram</span>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-          </div>
-          <div class="scroll-area">
-            <div class="ig-stories">${storiesHtml}</div>
-            ${posts.map(p => {
-              const liked = state.igLikes[p.id];
-              return `
-                <div class="ig-post">
-                  <div class="ig-post-head">
-                    <div style="display:flex;align-items:center;gap:9px;">
-                      <div class="avatar round" style="width:32px;height:32px;background:${p.color};font-size:13px;">${p.user[0].toUpperCase()}</div>
-                      <span style="font-size:13.5px;font-weight:600;">${p.user}</span>
-                    </div>
-                    <span style="color:#666;">•••</span>
-                  </div>
-                  <div class="ig-post-media"></div>
-                  <div style="padding:10px 14px 4px;display:flex;justify-content:space-between;align-items:center;">
-                    <div style="display:flex;gap:14px;">
-                      <button onclick="state.igLikes['${p.id}']=!state.igLikes['${p.id}'];renderInstagram()" style="background:none;border:none;cursor:pointer;">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="${liked ? '#ff3040' : 'none'}" stroke="${liked ? '#ff3040' : '#111'}" stroke-width="1.9"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
-                      </button>
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.9"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></svg>
-                    </div>
-                    <button onclick="state.igSaves['${p.id}']=!state.igSaves['${p.id}'];renderInstagram()" style="background:none;border:none;cursor:pointer;">
-                      <svg width="22" height="22" viewBox="0 0 24 24" fill="${state.igSaves[p.id] ? '#111' : 'none'}" stroke="#111" stroke-width="1.9"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
-                    </button>
-                  </div>
-                  <div style="padding:0 14px;font-size:13px;">
-                    <div style="font-weight:700;margin-bottom:3px;">${t('いいね！', '좋아요 ')}${p.likes + (liked ? 1 : 0)}${t('件', '개')}</div>
-                    <div><span style="font-weight:700;margin-right:6px;">${p.user}</span>${t(p.capJp, p.capKr)}</div>
-                    <div style="font-size:11px;color:#8e8e93;margin-top:4px;">${t(p.timeJp, p.timeKr)}</div>
-                  </div>
-                </div>`;
-            }).join('')}
-          </div>`;
-      } else {
-        content = `
-          <div class="app-header"><h1>r_k0628</h1><span style="font-size:18px;">☰</span></div>
-          <div class="scroll-area">
-            <div style="padding:16px;display:flex;align-items:center;gap:24px;">
-              <div class="avatar round" style="width:78px;height:78px;background:linear-gradient(135deg,#2b3d63,#566c96);font-size:26px;">R</div>
-              <div style="display:flex;gap:22px;text-align:center;">
-                <div><div style="font-weight:700;font-size:16px;">6</div><div style="font-size:12px;">${t('投稿', '게시물')}</div></div>
-                <div><div style="font-weight:700;font-size:16px;">184</div><div style="font-size:12px;">${t('フォロワー', '팔로워')}</div></div>
-                <div><div style="font-weight:700;font-size:16px;">162</div><div style="font-size:12px;">${t('フォロー中', '팔로잉')}</div></div>
-              </div>
-            </div>
-            <div style="padding:0 16px 16px;font-size:13.5px;">
-              <div style="font-weight:700;">${t('前田 陸 / Riku', '마에다 리쿠 / Riku')}</div>
-              <div style="color:#444;margin-top:2px;">0628 / 🇯🇵🇰🇷</div>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px;">
-              ${Array(6).fill(0).map(() => `<div style="aspect-ratio:1/1;background:#141416;"></div>`).join('')}
-            </div>
-          </div>`;
-      }
-
-      layer.innerHTML = `
-        <div class="app-view">
-          ${content}
-          <div class="app-tabs">
-            <button class="tab-btn ${state.igTab==='home'?'active':''}" onclick="state.igTab='home';renderInstagram()"><span>${t('ホーム', '홈')}</span></button>
-            <button class="tab-btn"><span>${t('検索', '검색')}</span></button>
-            <button class="tab-btn"><span>${t('リール', '릴스')}</span></button>
-            <button class="tab-btn ${state.igTab==='profile'?'active':''}" onclick="state.igTab='profile';renderInstagram()"><span>${t('プロフィール', '프로필')}</span></button>
-          </div>
-        </div>`;
-    }
-
-    function openIgStory(idx) {
-      const s = IG_STORIES[idx];
-      const view = document.querySelector('#app-layer .app-view');
-      const ov = document.createElement('div');
-      ov.className = 'ig-story-viewer';
-      setSystemChrome(false);
-      ov.innerHTML = `
-        <div style="display:flex;gap:4px;padding:0 10px 10px;">
-          ${IG_STORIES.map((_, i) => `<div style="flex:1;height:2.5px;border-radius:2px;background:${i <= idx ? '#fff' : 'rgba(255,255,255,0.35)'};"></div>`).join('')}
-        </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;padding:0 14px;">
-          <div style="display:flex;align-items:center;gap:8px;">
-            <div class="avatar round" style="width:32px;height:32px;background:${s.color};font-size:13px;">${s.user[0].toUpperCase()}</div>
-            <span style="font-size:13.5px;font-weight:600;">${s.user}</span>
-            <span style="font-size:12px;opacity:0.75;">${t(s.timeJp, s.timeKr)}</span>
-          </div>
-          <button onclick="this.closest('.ig-story-viewer').remove();setSystemChrome(true)" style="background:none;border:none;color:#fff;font-size:20px;cursor:pointer;">✕</button>
-        </div>
-        <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;" onclick="this.closest('.ig-story-viewer').remove();${idx + 1 < IG_STORIES.length ? `openIgStory(${idx + 1})` : 'setSystemChrome(true)'}">
-          ${s.imgSrc ? `<img src="${s.imgSrc}" style="width:100%;height:100%;object-fit:cover;" alt="" />` : ''}
-        </div>
-        <div style="padding:10px 14px;display:flex;align-items:center;gap:12px;">
-          <div style="flex:1;border:1px solid rgba(255,255,255,0.35);border-radius:99px;padding:9px 14px;font-size:13px;color:rgba(255,255,255,0.75);">${t('メッセージを送信', '메시지 보내기')}</div>
-        </div>`;
-      view.appendChild(ov);
-    }
-
-    /* =========================================
-       APP 4: APPLE MUSIC (Background Playback)
+       APP 3: APPLE MUSIC (Background Playback)
     ========================================= */
     function renderMusic() {
       const layer = document.getElementById('app-layer');
@@ -2576,7 +2537,7 @@
           </div>
           <div class="scroll-area" style="padding-bottom:16px;">
             <div style="display:flex;flex-direction:column;align-items:center;padding:8px 24px 18px;text-align:center;">
-              <div style="width:186px;height:186px;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,0.22);margin-bottom:14px;">${cur.art}</div>
+              <div style="width:186px;height:186px;border-radius:12px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,0.22);margin-bottom:14px;">${getTrackArt(state.musicTrackIndex)}</div>
               <div style="font-size:21px;font-weight:700;">0627</div>
               <div style="font-size:14px;color:var(--am-red);margin-top:2px;">${t('りく · 4曲、14分', '리쿠 · 4곡, 14분')}</div>
               <div style="display:flex;gap:12px;width:100%;margin-top:14px;">
@@ -2587,7 +2548,7 @@
             <div>
               ${PLAYLIST.map((tr, i) => `
                 <div class="am-track" onclick="selectTrack(${i}, true)">
-                  <div style="width:46px;height:46px;border-radius:6px;overflow:hidden;flex-shrink:0;">${tr.art}</div>
+                  <div style="width:46px;height:46px;border-radius:6px;overflow:hidden;flex-shrink:0;">${getTrackArt(i)}</div>
                   <div style="flex:1;min-width:0;">
                     <div style="font-size:15px;font-weight:500;color:${i===state.musicTrackIndex ? 'var(--am-red)' : '#111'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${tr.title}</div>
                     <div style="font-size:12.5px;color:#8e8e93;">${tr.artist}</div>
@@ -2597,7 +2558,7 @@
             </div>
           </div>
           <div class="am-mini" onclick="openNowPlaying()">
-            <div style="width:40px;height:40px;border-radius:7px;overflow:hidden;flex-shrink:0;">${cur.art}</div>
+            <div style="width:40px;height:40px;border-radius:7px;overflow:hidden;flex-shrink:0;">${getTrackArt(state.musicTrackIndex)}</div>
             <div style="flex:1;min-width:0;">
               <div style="font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${cur.title}</div>
               <div style="font-size:11.5px;color:#8e8e93;">${cur.artist}</div>
@@ -2689,7 +2650,7 @@
         <div style="display:flex;justify-content:center;">
           <div onclick="this.closest('.am-now-playing').remove();setSystemChrome(true);renderMusic()" style="width:38px;height:5px;border-radius:99px;background:rgba(255,255,255,0.45);cursor:pointer;"></div>
         </div>
-        <div style="width:100%;max-width:290px;aspect-ratio:1/1;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:0 20px 44px rgba(0,0,0,0.42);transform:scale(${state.musicPlaying ? 1 : 0.9});transition:transform 0.25s ease;">${tr.art}</div>
+        <div style="width:100%;max-width:290px;aspect-ratio:1/1;margin:0 auto;border-radius:14px;overflow:hidden;box-shadow:0 20px 44px rgba(0,0,0,0.42);transform:scale(${state.musicPlaying ? 1 : 0.9});transition:transform 0.25s ease;">${getTrackArt(state.musicTrackIndex)}</div>
         <div>
           <div style="font-size:21px;font-weight:700;">${tr.title}</div>
           <div style="font-size:16px;opacity:0.8;margin-top:2px;">${tr.artist}</div>
@@ -2707,7 +2668,7 @@
     }
 
     /* =========================================
-       APP 5: YOUTUBE (Pure Black Thumbnails)
+       APP 4: YOUTUBE (Pure Black Thumbnails)
     ========================================= */
     function renderYouTube() {
       const layer = document.getElementById('app-layer');
@@ -2803,7 +2764,7 @@
     }
 
     /* =========================================
-       APP 6: YAHOO!知恵袋
+       APP 5: YAHOO!知恵袋
     ========================================= */
     function renderChie() {
       const layer = document.getElementById('app-layer');
@@ -2902,7 +2863,7 @@
     }
 
     /* =========================================
-       APP 7: CALENDAR
+       APP 6: CALENDAR
     ========================================= */
     function renderCalendar() {
       const layer = document.getElementById('app-layer');
@@ -2954,7 +2915,7 @@
     }
 
     /* =========================================
-       APP 8: NOTES (RESTORED 누나 Drafts!)
+       APP 7: NOTES (RESTORED 누나 Drafts!)
     ========================================= */
     function renderNotes() {
       const layer = document.getElementById('app-layer');
@@ -2998,7 +2959,7 @@
     }
 
     /* =========================================
-       APP 9: SETTINGS
+       APP 8: SETTINGS
     ========================================= */
     function renderSettings() {
       const layer = document.getElementById('app-layer');
