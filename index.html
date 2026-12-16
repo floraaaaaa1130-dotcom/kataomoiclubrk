@@ -555,6 +555,27 @@
       background: rgba(255, 255, 255, 0.92);
       color: #111;
     }
+    .am-seek-wrap {
+      padding: 10px 0;
+      margin-top: 8px;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .am-seek-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.25);
+      overflow: hidden;
+    }
+    .am-seek-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.92);
+      pointer-events: none;
+    }
+
 
 
     /* YOUTUBE */
@@ -2509,9 +2530,11 @@ Fly Me Back`,
           </div>
           <button onclick="toggleDynamicIslandOverlay()" style="background:rgba(255,255,255,0.14);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;">✕</button>
         </div>
-        <div style="height:4px;background:rgba(255,255,255,0.2);border-radius:99px;margin:14px 0 6px;overflow:hidden;">
-          <div id="di-prog-fill" style="height:100%;width:${pct}%;background:#fff;border-radius:99px;"></div>
-        </div>
+        <div class="am-seek-wrap" style="margin:6px 0 0;" onpointerdown="startSeekDrag(event, this)">
+  <div class="am-seek-track" style="height:4px;">
+    <div class="am-seek-fill" id="di-prog-fill" style="width:${pct}%;"></div>
+  </div>
+</div>
         <div style="display:flex;justify-content:space-between;font-size:10.5px;opacity:0.65;margin-bottom:10px;">
           <span id="di-cur">${fmtSec(state.musicProgress)}</span><span>${tr.duration}</span>
         </div>
@@ -2918,6 +2941,65 @@ Fly Me Back`,
         </div>`;
     }
 
+    function getTrackDuration(tr) {
+      return (tr.audioSrc && isFinite(globalAudio.duration) && globalAudio.duration > 0)
+        ? globalAudio.duration
+        : tr.seconds;
+    }
+
+    function seekMusicTo(sec) {
+      const tr = PLAYLIST[state.musicTrackIndex];
+      const total = getTrackDuration(tr);
+      const clamped = Math.max(0, Math.min(total, sec));
+      state.musicProgress = Math.floor(clamped);
+
+      if (tr.audioSrc) {
+        if (!globalAudio.src || !globalAudio.src.endsWith(tr.audioSrc)) {
+          globalAudio.src = tr.audioSrc;
+          globalAudio.addEventListener('loadedmetadata', () => {
+            globalAudio.currentTime = clamped;
+          }, { once: true });
+        } else if (globalAudio.readyState >= 1) {
+          globalAudio.currentTime = clamped;
+        }
+      }
+
+      const pct = Math.min(100, (clamped / total) * 100);
+      const npFill = document.getElementById('np-prog-fill');
+      const npCur = document.getElementById('np-cur');
+      if (npFill) npFill.style.width = `${pct}%`;
+      if (npCur) npCur.textContent = fmtSec(state.musicProgress);
+
+      const diFill = document.getElementById('di-prog-fill');
+      const diCur = document.getElementById('di-cur');
+      if (diFill) diFill.style.width = `${pct}%`;
+      if (diCur) diCur.textContent = fmtSec(state.musicProgress);
+    }
+
+    function handleSeekBar(e, el) {
+      const rect = el.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const tr = PLAYLIST[state.musicTrackIndex];
+      seekMusicTo(ratio * getTrackDuration(tr));
+    }
+
+    function startSeekDrag(e, el) {
+      e.stopPropagation();
+      handleSeekBar(e, el);
+      const onMove = (ev) => {
+        if (ev.cancelable) ev.preventDefault();
+        handleSeekBar(ev, el);
+      };
+      const onEnd = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onEnd);
+        window.removeEventListener('pointercancel', onEnd);
+      };
+      window.addEventListener('pointermove', onMove, { passive: false });
+      window.addEventListener('pointerup', onEnd);
+      window.addEventListener('pointercancel', onEnd);
+    }
+
     function syncAudioElement() {
       const tr = PLAYLIST[state.musicTrackIndex];
       if (tr.audioSrc) {
@@ -2957,22 +3039,31 @@ Fly Me Back`,
       state.musicTimer = setInterval(() => {
         if (!state.musicPlaying) return;
         const cur = PLAYLIST[state.musicTrackIndex];
+        const total = getTrackDuration(cur);
+
         if (cur.audioSrc && !globalAudio.paused) state.musicProgress = Math.floor(globalAudio.currentTime);
         else {
           state.musicProgress++;
-          if (state.musicProgress >= cur.seconds) { nextTrack(); return; }
+          if (state.musicProgress >= total) { nextTrack(); return; }
         }
-        const bar = document.getElementById('np-range');
-        const curEl = document.getElementById('np-cur');
-        if (bar && curEl) { bar.value = state.musicProgress; curEl.textContent = fmtSec(state.musicProgress); }
+
+        const pct = Math.min(100, (state.musicProgress / total) * 100);
+        const npFill = document.getElementById('np-prog-fill');
+        const npCur = document.getElementById('np-cur');
+        if (npFill && npCur) {
+          npFill.style.width = `${pct}%`;
+          npCur.textContent = fmtSec(state.musicProgress);
+        }
+
         const diFill = document.getElementById('di-prog-fill');
         const diCur = document.getElementById('di-cur');
         if (diFill && diCur) {
-          diFill.style.width = `${Math.min(100, (state.musicProgress / cur.seconds) * 100)}%`;
+          diFill.style.width = `${pct}%`;
           diCur.textContent = fmtSec(state.musicProgress);
         }
       }, 1000);
     }
+
 
     function fmtSec(s) {
       const m = Math.floor(s / 60);
@@ -3028,7 +3119,11 @@ Fly Me Back`,
         </div>
         ${middleHtml}
         <div style="flex-shrink:0;">
-          <input id="np-range" type="range" min="0" max="${tr.seconds}" value="${state.musicProgress}" oninput="state.musicProgress=Number(this.value);if(PLAYLIST[state.musicTrackIndex].audioSrc)globalAudio.currentTime=state.musicProgress;document.getElementById('np-cur').textContent=fmtSec(state.musicProgress)" style="width:100%;margin-top:12px;accent-color:#fff;" />
+          <div class="am-seek-wrap" onpointerdown="startSeekDrag(event, this)">
+  <div class="am-seek-track">
+    <div class="am-seek-fill" id="np-prog-fill" style="width:${Math.min(100, (state.musicProgress / getTrackDuration(tr)) * 100)}%;"></div>
+  </div>
+</div>
           <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.75;margin-top:4px;">
             <span id="np-cur">${fmtSec(state.musicProgress)}</span><span>${tr.duration}</span>
           </div>
