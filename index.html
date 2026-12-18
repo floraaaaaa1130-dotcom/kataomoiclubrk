@@ -940,6 +940,11 @@
        GLOBAL STATE
     ========================================= */
     const CORRECT_PIN = '0628';
+    /* 폰 시작 시간 설정 (원하는 시/분으로 수정하세요) */
+    const START_HOUR = 23;
+    const START_MIN = 57;
+    const START_TIME_24 = `${String(START_HOUR).padStart(2, '0')}:${String(START_MIN).padStart(2, '0')}`;
+    const START_TIME_KR = `${START_HOUR >= 12 ? '오후' : '오전'} ${START_HOUR % 12 || 12}:${String(START_MIN).padStart(2, '0')}`;
     let enteredPin = '';
     let isUnlocked = false;
     let activeApp = null;
@@ -1363,17 +1368,17 @@ Fly Me Back`,
       },
       {
         id: 'n2',
-        titleJp: '12월',
-        titleKr: '12월',
+        titleJp: '누나',
+        titleKr: '누나',
         date: '2023/12/21 02:14',
-        previewJp: '누나 나 아직도 잘 모르겠어',
-        previewKr: '누나 나 아직도 잘 모르겠어',
-        bodyJp: `누나 나 아직도 왜 헤어져야하는지 잘 모르겠어
-그날 카페에서 하고 싶은 말 많았는데 한국어가 잘 안 나왔어
+        previewJp: '누나 나 아직도 왜 헤어져야하는지',
+        previewKr: '누나 나 아직도 왜 헤어져야하는지',
+        bodyJp: `누나 아직도 왜 헤어져야하는지 잘 모르겠어
+그날 하고 싶은 말 많았는데 한국어가 잘 안 나왔어
 
 내가 더 잘할게 라고 하면 부담스럽겠지`,
         bodyKr: `누나 나 아직도 왜 헤어져야하는지 잘 모르겠어
-그날 카페에서 하고 싶은 말 많았는데 한국어가 잘 안 나왔어
+그날 하고 싶은 말 많았는데 한국어가 잘 안 나왔어
 
 내가 더 잘할게 라고 하면 부담스럽겠지`
       },
@@ -1429,7 +1434,7 @@ Fly Me Back`,
     const KAKAO_FRIENDS = [
       { id: 'dohyun', name: '강도현', status: '', color: '#868e96' },
       { id: 'geonwoo', name: '건우', status: '수능 D-142', color: '#495057' },
-      { id: 'yeoju', name: '김여주', status: '.', color: '#9aa8b8' },
+      { id: 'yeoju', name: '김여주', status: '', color: '#9aa8b8' },
       { id: 'jihoon', name: '김지훈', status: '', color: '#339af0' },
       { id: 'ex', name: '누나', status: '', color: '#c4a7b0', birthday27: true },
       { id: 'minseo', name: '민서', status: '☁️', color: '#f783ac' },
@@ -2137,7 +2142,7 @@ Fly Me Back`,
             <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 4C6.9 4 3 7.2 3 11.1c0 3.5 3.1 6.4 7.3 7 .3.1.7.2.8.5.1.3 0 .7 0 1l-.1.7c0 .2-.2.8.7.4.9-.4 4.8-2.8 6.5-4.8 1.2-1.3 1.8-2.9 1.8-4.8C20 7.2 16.5 4 12 4z"/></svg>
           </div>
           <div class="ln-body">
-            <div class="ln-head"><span class="ln-title">${t('お母さん', '엄마')}</span><span class="ln-time">${t('19分前', '19분 전')}</span></div>
+            <div class="ln-head"><span class="ln-title">${t('お母さん', '엄마')}</span><span class="ln-time">${(() => { const diff = Math.max(1, (START_HOUR * 60 + START_MIN) - (23 * 60 + 40)); return t(`${diff}分前`, `${diff}분 전`); })()}</span></div>
             <div class="ln-text">${t('遅くならないうちに帰ってきなさいよ', '너무 늦지 않게 들어와라')}</div>
           </div>
         </div>`;
@@ -2498,7 +2503,7 @@ Fly Me Back`,
       document.getElementById('lock-screen').classList.add('hidden');
       document.getElementById('home-screen').classList.remove('hidden');
       if (!state.midnightTriggered) {
-        setTimeout(triggerMidnightBirthdayWave, 10000);
+        setTimeout(triggerMidnightBirthdayWave, 30000);
       }
     }
 
@@ -2677,7 +2682,7 @@ Fly Me Back`,
           <div style="padding:10px 16px 4px;font-size:12px;color:#888;border-top:0.5px solid #eee;">${t('チャンネル', '채널')}</div>
           <div class="kt-row" onclick="openKakaoChat('ch_musinsa')">
             <div class="avatar" style="width:42px;height:42px;background:#111;">Ch</div>
-            <div style="flex:1;font-size:14.5px;font-weight:500;">${t('チャンネル', '채널')} (${KAKAO_CHANNELS.map(x=>x.name).slice(0,3).join(', ')} ...)</div>
+            <div style="flex:1;font-size:14.5px;font-weight:500;">${t('チャンネル', '채널')}</div>
           </div>
           <div style="padding:10px 16px 4px;font-size:12px;color:#888;border-top:0.5px solid #eee;">${t('友だち', '친구')} ${KAKAO_FRIENDS.length}</div>
           ${KAKAO_FRIENDS.map(f => `
@@ -3016,7 +3021,7 @@ Fly Me Back`,
       // 일반 채팅방 전송
       const txt = inp.value.trim();
       if (!txt) return;
-      const sendTime = state.isMidnight ? '오전 12:01' : '오후 11:59';
+      const sendTime = state.isMidnight ? '오전 12:01' : START_TIME_KR;
       KAKAO_CHATS[chatId].messages.push({ from: 'me', text: txt, time: sendTime, unread: true });
       KAKAO_CHATS[chatId].time = sendTime;
       inp.value = '';
@@ -3124,7 +3129,7 @@ Fly Me Back`,
       const inp = document.getElementById('line-input');
       const txt = inp.value.trim();
       if (!txt) return;
-      const tm = state.isMidnight ? '00:00' : '23:59';
+      const tm = state.isMidnight ? '00:00' : START_TIME_24;
       LINE_CHATS[chatId].messages.push({ from: 'me', textJp: txt, textKr: txt, time: tm, read: false });
       LINE_CHATS[chatId].time = tm;
       inp.value = '';
@@ -3703,6 +3708,8 @@ Fly Me Back`,
        BOOT
     ========================================= */
     window.onload = function () {
+      document.getElementById('sb-time').textContent = START_TIME_24;
+      document.getElementById('lock-clock').textContent = START_TIME_24;
       initPasscodeKeypad();
       renderLockAndPasscodeTexts();
       renderHomeIcons();
