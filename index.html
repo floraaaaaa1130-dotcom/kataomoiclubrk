@@ -489,6 +489,17 @@
       flex: 1; background: #f2f2f7; border: none; border-radius: 20px;
       padding: 9px 14px; font-size: 14px; outline: none; color: #111;
     }
+    textarea.chat-input {
+      resize: none;
+      line-height: 1.38;
+      max-height: 112px;
+      overflow-y: auto;
+      display: block;
+    }
+    .chat-send-btn.typing-wait {
+      opacity: 0.4;
+      pointer-events: none;
+    }
     .chat-send-btn {
       width: 34px; height: 34px; border-radius: 50%; border: none;
       background: var(--kakao-yellow); color: #111; font-weight: 700;
@@ -953,7 +964,9 @@
       chieEmpathy: {},
       calMonth: 6,
       musicShowLyrics: true,
-      calSelectedDay: 27
+      calSelectedDay: 27,
+      minjaeBdayArrived: false,
+      minjaeScriptStep: 0     
     };
 
     /* =========================================
@@ -2258,6 +2271,8 @@ Fly Me Back`,
               { from: 'other', text: '세상에 여자는 많다', time: '오전 12:00' },
               { from: 'other', isGift: true, giftTitle: '스타벅스 아이스 아메리카노 T + 케이크', time: '오전 12:00' }
             ]);
+            state.minjaeBdayArrived = true;                                    // ← 추가
+            if (activeKakaoChatId === 'minjae') setTimeout(checkMinjaeScriptStart, 500); // ← 추가
             showPushBanner('kakao', '민제', '민제', '선물과 메시지가 도착했습니다.', '선물과 메시지가 도착했습니다.', () => {
               openApp('kakao'); openKakaoChat('minjae');
             });
@@ -2711,7 +2726,7 @@ Fly Me Back`,
       if (skipAnim) sub.style.animation = 'none';
       sub.innerHTML = `
         <div class="app-header kt-chat-header">
-          <button class="back-btn" onclick="activeKakaoChatId=null;this.closest('.sub-screen').remove();renderKakao()">
+          <button class="back-btn" onclick="stopMinjaeTyping();activeKakaoChatId=null;this.closest('.sub-screen').remove();renderKakao()">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
             <span style="font-weight:700;font-size:16px;margin-left:4px;">${c.name}${c.isChannel ? `<span class="verified-badge">✓</span>` : ''}${c.count ? ` <span style="opacity:0.55;font-weight:500;">${c.count}</span>` : ''}</span>
           </button>
@@ -2720,11 +2735,12 @@ Fly Me Back`,
         <div class="chat-messages" id="kt-msgs"></div>
         <div class="chat-input-bar">
           <span style="color:#8e8e93;font-weight:700;padding:0 4px;">#</span>
-          <input class="chat-input" id="kt-input" placeholder="${t('メッセージを入力', '메시지 입력')}" />
-          <button class="chat-send-btn" onclick="sendKakaoMsg('${chatId}')">↑</button>
+          <textarea class="chat-input" id="kt-input" rows="1" placeholder="${t('メッセージを入力', '메시지 입력')}" oninput="autoResizeChatInput(this)"></textarea>
+          <button class="chat-send-btn" id="kt-send-btn" onclick="sendKakaoMsg('${chatId}')">↑</button>
         </div>`;
       view.appendChild(sub);
       renderKakaoMessages(chatId);
+      if (chatId === 'minjae') checkMinjaeScriptStart();
     }
 
     function renderKakaoMessages(chatId) {
@@ -2775,14 +2791,236 @@ Fly Me Back`,
       box.scrollTop = box.scrollHeight;
     }
 
+    /* =========================================
+       MINJAE MIDNIGHT AUTO-TYPING SCRIPT
+    ========================================= */
+    const MINJAE_SCRIPT = [
+      {
+        type: 'riku',
+        text: '응 이제 진짜 포기할거야\n읽씹한 거 보니까 뭔가 \n확인사살 당한 기분이고 ㅋㅋ\n좀 후련할지도'
+      },
+      { type: 'minjae', msgs: [{ text: '울지 말고 얘기해라', delay: 1100 }] },
+      { type: 'riku', text: '안 울어 ㅋㅋ' },
+      {
+        type: 'minjae',
+        msgs: [
+          { text: '야 근데 전부터 물어보고 싶었는데', delay: 1100 },
+          { text: '김여주랑은 ㄹㅇ암것도 없냐?', delay: 1000 }
+        ]
+      },
+      { type: 'riku', text: '에' },
+      { type: 'riku', text: '갑자기 여주?' },
+      { type: 'minjae', msgs: [{ text: '니 걔 대할 때만 뭔가 좀 다름', delay: 1100 }] },
+      { type: 'riku', text: '뭐가?' },
+      {
+        type: 'minjae',
+        msgs: [
+          { text: '뭔가 좀', delay: 900 },
+          { text: 'ㅈ같이 스윗한 느낌', delay: 950 }
+        ]
+      },
+      { type: 'riku', text: 'ㅋㅋㅋㅋㅋㅋ??' },
+      { type: 'riku', text: '그냥 나한테 욕이 하고 싶엇던건가?' },
+      {
+        type: 'minjae',
+        msgs: [
+          { text: '그것도 맞고ㅇㅇ', delay: 900 },
+          { text: '암튼 그래서 난 니가 걔한테 관심 좀 잇는줄', delay: 1200 },
+          { text: '근데 차인지 6개월 지난 전여친한테 생축 한마디 보낼까 말까 그지랄 떠는거 보니까 아니었구나 깨달음', delay: 1600 },
+          { text: '여기는 혼잣말하는 곳인가?', delay: 2500 }
+        ]
+      },
+      { type: 'riku', text: 'ㅋㅋㅋㅋ걍 생각하고 잇었어' },
+      { type: 'minjae', msgs: [{ text: '그 누나? 포기한다매 호구새꺄', delay: 1100 }] },
+      { type: 'riku', text: '아니' },
+      { type: 'minjae', msgs: [{ text: '김여주??', delay: 900 }] },
+      { type: 'riku', text: '와 진짜' },
+      { type: 'riku', text: '모르겟다' },
+      { type: 'minjae', msgs: [{ text: '니가 모르면 누가 아는데', delay: 1000 }] },
+      { type: 'riku', text: '근데 여주' },
+      { type: 'riku', text: '귀엽잖아' },
+      {
+        type: 'minjae',
+        msgs: [
+          { text: '?', delay: 800 },
+          { text: '이 새끼 뭐임 ㅋㅋㅋㅋㅋㅋㅋㅋ', delay: 950 }
+        ]
+      },
+      { type: 'riku', text: '아니' },
+      { type: 'riku', text: '걍 누가 봐도 귀엽지 않아?' },
+      { type: 'riku', text: '그래서 그냥' },
+      {
+        type: 'minjae',
+        msgs: [
+          { text: '지랄 ㄴㄴ', delay: 850 },
+          { text: '니 짝녀 니 눈에나 귀엽지', delay: 1050 }
+        ]
+      },
+      { type: 'riku', text: '아니 무슨 짝녀야 ㅋㅋ' },
+      { type: 'minjae', msgs: [{ text: '이럴거면 생축지랄똥꼬쇼는 왜 했누', delay: 1150 }] },
+      { type: 'riku', text: '그런 뜻 아니라고' },
+      { type: 'riku', text: '안 좋아해' },
+      {
+        type: 'minjae',
+        msgs: [
+          { text: '그럼 지금부터 좋아해보셈 응원해드림', delay: 1100 },
+          { text: '최고의 복수는 뭐다? 새여친 만들기', delay: 1100 }
+        ]
+      },
+      { type: 'riku', text: '복수할 생각 없는데' },
+      { type: 'minjae', msgs: [{ text: '그러시겠죠 호구새끼야', delay: 1000 }] }
+    ];
+
+    let minjaeTypingTimer = null;
+    let minjaeIsTyping = false;
+    let minjaeWaitingReply = false;
+
+    function autoResizeChatInput(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+    }
+
+    function stopMinjaeTyping() {
+      clearInterval(minjaeTypingTimer);
+      minjaeTypingTimer = null;
+      minjaeIsTyping = false;
+    }
+
+    function isMinjaeScriptActive() {
+      return state.minjaeBdayArrived && state.minjaeScriptStep < MINJAE_SCRIPT.length;
+    }
+
+    function checkMinjaeScriptStart() {
+      if (activeKakaoChatId !== 'minjae' || !isMinjaeScriptActive() || minjaeWaitingReply) return;
+      const step = MINJAE_SCRIPT[state.minjaeScriptStep];
+      if (!step) return;
+
+      if (step.type === 'riku') {
+        startMinjaeAutoType(step.text);
+      } else if (step.type === 'minjae') {
+        playMinjaeReplies(step.msgs);
+      }
+    }
+
+    function startMinjaeAutoType(fullText) {
+      stopMinjaeTyping();
+      const inp = document.getElementById('kt-input');
+      const btn = document.getElementById('kt-send-btn');
+      if (!inp) return;
+
+      inp.readOnly = true;
+      inp.value = '';
+      autoResizeChatInput(inp);
+      if (btn) btn.classList.add('typing-wait');
+      minjaeIsTyping = true;
+
+      const chars = Array.from(fullText);
+      let idx = 0;
+
+      minjaeTypingTimer = setInterval(() => {
+        if (activeKakaoChatId !== 'minjae') {
+          stopMinjaeTyping();
+          return;
+        }
+        const curInp = document.getElementById('kt-input');
+        if (!curInp) {
+          stopMinjaeTyping();
+          return;
+        }
+        curInp.value += chars[idx];
+        autoResizeChatInput(curInp);
+        idx++;
+
+        if (idx >= chars.length) {
+          stopMinjaeTyping();
+          const curBtn = document.getElementById('kt-send-btn');
+          if (curBtn) curBtn.classList.remove('typing-wait');
+        }
+      }, 45);
+    }
+
+    function playMinjaeReplies(msgs) {
+      minjaeWaitingReply = true;
+      const inp = document.getElementById('kt-input');
+      const btn = document.getElementById('kt-send-btn');
+      if (inp) {
+        inp.value = '';
+        inp.readOnly = true;
+        autoResizeChatInput(inp);
+      }
+      if (btn) btn.classList.add('typing-wait');
+
+      // 0.5초 뒤 민제가 리쿠 메시지를 읽은 것처럼 '1' 제거
+      setTimeout(() => {
+        KAKAO_CHATS.minjae.messages.forEach(m => {
+          if (m.from === 'me' && m.unread) m.unread = false;
+        });
+        if (activeKakaoChatId === 'minjae') renderKakaoMessages('minjae');
+      }, 500);
+
+      let elapsed = 0;
+      msgs.forEach((item, i) => {
+        elapsed += item.delay;
+        setTimeout(() => {
+          pushKakaoIncoming('minjae', [
+            { from: 'other', text: item.text, time: '오전 12:01' }
+          ]);
+          KAKAO_CHATS.minjae.time = '오전 12:01';
+
+          if (i === msgs.length - 1) {
+            minjaeWaitingReply = false;
+            state.minjaeScriptStep++;
+            if (!isMinjaeScriptActive()) {
+              // 시나리오 종료 후 자유 입력 복구
+              const endInp = document.getElementById('kt-input');
+              const endBtn = document.getElementById('kt-send-btn');
+              if (endInp) endInp.readOnly = false;
+              if (endBtn) endBtn.classList.remove('typing-wait');
+            } else if (activeKakaoChatId === 'minjae') {
+              setTimeout(() => checkMinjaeScriptStart(), 420);
+            }
+          }
+        }, elapsed);
+      });
+    }
+
     function sendKakaoMsg(chatId) {
       const inp = document.getElementById('kt-input');
+      if (!inp) return;
+
+      // 민제 시나리오 진행 중일 때 처리
+      if (chatId === 'minjae' && isMinjaeScriptActive()) {
+        if (minjaeIsTyping || minjaeWaitingReply) return;
+        const step = MINJAE_SCRIPT[state.minjaeScriptStep];
+        if (!step || step.type !== 'riku') return;
+
+        KAKAO_CHATS.minjae.messages.push({ from: 'me', text: step.text, time: '오전 12:01', unread: true });
+        KAKAO_CHATS.minjae.time = '오전 12:01';
+        inp.value = '';
+        autoResizeChatInput(inp);
+        renderKakaoMessages('minjae');
+
+        state.minjaeScriptStep++;
+        const nextStep = MINJAE_SCRIPT[state.minjaeScriptStep];
+        if (nextStep && nextStep.type === 'riku') {
+          setTimeout(() => checkMinjaeScriptStart(), 320);
+        } else if (nextStep && nextStep.type === 'minjae') {
+          playMinjaeReplies(nextStep.msgs);
+        } else {
+          inp.readOnly = false;
+        }
+        return;
+      }
+
+      // 일반 채팅방 전송
       const txt = inp.value.trim();
       if (!txt) return;
-      const sendTime = state.isMidnight ? '오전 12:00' : '오후 11:59';
+      const sendTime = state.isMidnight ? '오전 12:01' : '오후 11:59';
       KAKAO_CHATS[chatId].messages.push({ from: 'me', text: txt, time: sendTime, unread: true });
       KAKAO_CHATS[chatId].time = sendTime;
       inp.value = '';
+      autoResizeChatInput(inp);
       renderKakaoMessages(chatId);
     }
 
