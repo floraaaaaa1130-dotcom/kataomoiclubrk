@@ -1414,10 +1414,22 @@ Fly Me Back`,
     /* =========================================
        KAKAOTALK DATA
     ========================================= */
+    const KAKAO_FAVORITES = ['minjae'];
+    
+    const KAKAO_CHANNELS = [
+      { id: 'ch_musinsa', name: '무신사', color: '#111111' },
+      { id: 'ch_olive', name: '올리브영', color: '#9acd32' },
+      { id: 'ch_kakaobank', name: '카카오뱅크', color: '#FEE500', darkText: true },
+      { id: 'ch_cj', name: 'CJ대한통운', color: '#0068b7' },
+      { id: 'ch_megabox', name: '메가박스', color: '#352461' },
+      { id: 'ch_starbucks', name: '스타벅스', color: '#00704a' },
+      { id: 'ch_baemin', name: '배달의민족', color: '#2ac1bc' }
+    ];
+
     const KAKAO_FRIENDS = [
       { id: 'dohyun', name: '강도현', status: '', color: '#868e96' },
       { id: 'geonwoo', name: '건우', status: '수능 D-142', color: '#495057' },
-      { id: 'yeoju', name: '김여주', status: '', color: '#9aa8b8' },
+      { id: 'yeoju', name: '김여주', status: '.', color: '#9aa8b8' },
       { id: 'jihoon', name: '김지훈', status: '', color: '#339af0' },
       { id: 'ex', name: '누나', status: '', color: '#c4a7b0', birthday27: true },
       { id: 'minseo', name: '민서', status: '☁️', color: '#f783ac' },
@@ -2376,7 +2388,7 @@ Fly Me Back`,
           fn: () => {
             pushKakaoIncoming('ch_musinsa', [
               { type: 'date', textJp: '2024年6月28日 金曜日', textKr: '2024년 6월 28일 금요일' },
-              { from: 'other', text: '리쿠님 생일을 축하합니다! 🎂 생일 기념 10% 할인 쿠폰이 발급되었습니다.', time: '오전 12:00' }
+              { from: 'other', text: '[무신사] 리쿠님 생일을 축하합니다! 🎂 생일 기념 10% 할인 쿠폰이 발급되었습니다.', time: '오전 12:00' }
             ]);
             showPushBanner('kakao', '박조연', '박조연', '리쿠야 생일 축하해!! 맛있는 거 많이 먹어~', '리쿠야 생일 축하해!! 맛있는 거 많이 먹어~', () => {
               openApp('kakao'); openKakaoChat('junhee');
