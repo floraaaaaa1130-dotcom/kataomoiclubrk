@@ -942,7 +942,7 @@
     const CORRECT_PIN = '0628';
     /* 폰 시작 시간 설정 (원하는 시/분으로 수정하세요) */
     const START_HOUR = 23;
-    const START_MIN = 57;
+    const START_MIN = 59;
     const START_TIME_24 = `${String(START_HOUR).padStart(2, '0')}:${String(START_MIN).padStart(2, '0')}`;
     const START_TIME_KR = `${START_HOUR >= 12 ? '오후' : '오전'} ${START_HOUR % 12 || 12}:${String(START_MIN).padStart(2, '0')}`;
     let enteredPin = '';
